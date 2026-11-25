@@ -1,3 +1,4 @@
+import type { RoomPresence } from "@playweft/game-protocol";
 import { useEffect, useRef, useState } from "react";
 import GameFrame from "./GameFrame";
 import GameViewport from "./GameViewport";
@@ -29,6 +30,7 @@ export interface EmbeddedGameHostProps {
   nickname: string;
   platformSession?: PlatformSessionStatus;
   onNicknameChange(value: string): void;
+  onInviteRoomPhase?(roomId: string, phase?: RoomPresence["phase"]): void;
   waitForIdentity(): Promise<string>;
   onRoomChange(roomId?: string): void;
   initialRoomId?: string;
@@ -98,6 +100,24 @@ export default function EmbeddedGameHost(props: EmbeddedGameHostProps) {
   useEffect(() => {
     void manager?.session?.syncNickname();
   }, [manager, props.nickname, state.lifecycle]);
+  useEffect(() => {
+    const id = roomId ?? props.initialRoomId;
+    if (id)
+      props.onInviteRoomPhase?.(
+        id,
+        state.lifecycle === "joined" && state.selfId
+          ? state.presence?.phase
+          : undefined,
+      );
+  }, [
+    roomId,
+    props.initialRoomId,
+    props.onInviteRoomPhase,
+    state.lifecycle,
+    state.selfId,
+    state.presence?.phase,
+  ]);
+
   useEffect(() => {
     document.title = `${name} | Playweft`;
   }, [name]);

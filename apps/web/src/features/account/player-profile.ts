@@ -9,26 +9,17 @@ interface StoredPlayerProfiles {
 }
 
 export function readGuestPlayerNickname(): string {
-  const profiles = readPlayerProfiles();
-  if (profiles.guest) return profiles.guest;
-  const nickname = generateRandomPlayerNickname();
-  writePlayerProfiles({ ...profiles, guest: nickname });
-  return nickname;
+  return readPlayerProfiles().guest ?? "";
 }
 
 export function readAccountPlayerNickname(
   accountKey: string,
   defaultValue = "",
 ): string {
-  const profiles = readPlayerProfiles();
-  const stored = profiles.accounts[accountKey];
-  if (stored) return stored;
-  const nickname = normalizedOrRandomNickname(defaultValue);
-  writePlayerProfiles({
-    ...profiles,
-    accounts: boundedAccounts(profiles.accounts, accountKey, nickname),
-  });
-  return nickname;
+  return (
+    readPlayerProfiles().accounts[accountKey] ??
+    normalizePlayerNickname(defaultValue)
+  );
 }
 
 export function persistGuestPlayerNickname(value: string): string {
@@ -127,9 +118,7 @@ function boundedAccounts(
   const next = { ...current };
   delete next[accountKey];
   next[accountKey] = nickname;
-  return Object.fromEntries(
-    Object.entries(next).slice(-MAX_STORED_ACCOUNTS),
-  );
+  return Object.fromEntries(Object.entries(next).slice(-MAX_STORED_ACCOUNTS));
 }
 
 function normalizeStoredNickname(value: unknown): string | undefined {

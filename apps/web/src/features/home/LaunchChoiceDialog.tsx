@@ -103,8 +103,7 @@ export default function LaunchChoiceDialog({
                   onChange={(event) => onRoomCodeChange(event.target.value)}
                 />
               </div>
-              <hr className="launch-choice-divider" />
-              <div className="launch-choice-join-actions">
+              <div className="dialog-split-actions">
                 <button
                   type="button"
                   disabled={!joinRoomOpen}
@@ -112,7 +111,6 @@ export default function LaunchChoiceDialog({
                 >
                   {t("back")}
                 </button>
-                <hr className="launch-choice-divider-vertical" />
                 <button type="submit" disabled={!joinRoomOpen || !roomId}>
                   {t("joinRoom")}
                 </button>

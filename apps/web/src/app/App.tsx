@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getPlatformSession, type PlatformSessionStatus } from "@/platform/platform-api";
+import {
+  getPlatformSession,
+  type PlatformSessionStatus,
+} from "@/platform/platform-api";
 import EntryOverlay from "@/components/EntryOverlay";
 import Home from "@/features/home/Home";
+import InviteNicknameDialog from "@/features/account/InviteNicknameDialog";
+import type { RoomPresence } from "@playweft/game-protocol";
 import RoomHost from "@/features/room/RoomHost";
 import SoloHost from "@/features/game/SoloHost";
 import UpdateToast from "@/components/UpdateToast";
@@ -17,6 +22,7 @@ import { saveRecentGame } from "@/features/library/recent-games";
 import type { DiscoveredGame as RecentGame } from "@/features/game/game-manifest";
 import { useI18n } from "@/app/i18n";
 import {
+  generateRandomPlayerNickname,
   persistAccountPlayerNickname,
   persistGuestPlayerNickname,
   readAccountPlayerNickname,
@@ -39,12 +45,19 @@ export default function App() {
   // The local guest nickname is available synchronously for the home UI. It
   // is not, by itself, permission to join a room: RoomHost waits for the
   // platform identity bootstrap below before mutating room membership.
-  const [nickname, setNickname] = useState(readGuestPlayerNickname);
-  const [identityReady, setIdentityReady] = useState(false);
-  const [platformSession, setPlatformSession] = useState<PlatformSessionStatus>();
-  const identityRef = useRef<{ nickname: string; accountKey?: string }>(
-    undefined,
+  const [temporaryNickname] = useState(generateRandomPlayerNickname);
+  const [nickname, setNickname] = useState(
+    () => readGuestPlayerNickname() || temporaryNickname,
   );
+  const [nicknameRoomId, setNicknameRoomId] = useState<string>();
+  const [identityReady, setIdentityReady] = useState(false);
+  const [platformSession, setPlatformSession] =
+    useState<PlatformSessionStatus>();
+  const identityRef = useRef<{
+    nickname: string;
+    accountKey?: string;
+    hasNickname: boolean;
+  }>(undefined);
   const identityWaiters = useRef<Array<(nickname: string) => void>>([]);
   const accountKeyRef = useRef<string | undefined>(undefined);
   const entryGeneration = useRef(0);
@@ -88,6 +101,7 @@ export default function App() {
       entryGeneration.current += 1;
       handledExternalGameUrl.current = undefined;
       setEntryStatus(undefined);
+      setNicknameRoomId(undefined);
       const nextLocation = readAppLocation();
       setLocation(nextLocation);
       if (
@@ -108,13 +122,14 @@ export default function App() {
     let cancelled = false;
     const resolveIdentity = (nextNickname: string, accountKey?: string) => {
       identityRef.current = {
-        nickname: nextNickname,
+        nickname: nextNickname || temporaryNickname,
+        hasNickname: Boolean(nextNickname),
         ...(accountKey ? { accountKey } : {}),
       };
-      setNickname(nextNickname);
+      setNickname(identityRef.current.nickname);
       setIdentityReady(true);
       const waiters = identityWaiters.current.splice(0);
-      for (const resolve of waiters) resolve(nextNickname);
+      for (const resolve of waiters) resolve(identityRef.current.nickname);
     };
     void getPlatformSession()
       .then((session) => {
@@ -123,7 +138,7 @@ export default function App() {
         if (session.provider !== "guest" && session.accountKey) {
           const nextNickname = readAccountPlayerNickname(
             session.accountKey,
-            session.name ?? session.accountName,
+            session.name || session.accountName,
           );
           accountKeyRef.current = session.accountKey;
           resolveIdentity(nextNickname, session.accountKey);
@@ -157,6 +172,7 @@ export default function App() {
       entryGeneration.current += 1;
       handledExternalGameUrl.current = undefined;
       setEntryStatus(undefined);
+      setNicknameRoomId(undefined);
       window.clearTimeout(soloExitTimer.current);
       setSoloClosing(false);
       if (replace) window.history.replaceState(state, "", nextPath);
@@ -181,7 +197,7 @@ export default function App() {
                   soloModeOverride: gameLaunchMode(game) === "choose",
                 },
               }
-            : window.history.state ?? {},
+            : (window.history.state ?? {}),
         );
       } else if (game) navigate(soloGameLaunchPath(game), true);
     },
@@ -212,13 +228,45 @@ export default function App() {
   }, []);
   const changeNickname = useCallback((value: string) => {
     const accountKey = accountKeyRef.current;
-    setNickname(
-      accountKey
-        ? persistAccountPlayerNickname(accountKey, value)
-        : persistGuestPlayerNickname(value),
-    );
+    const savedNickname = accountKey
+      ? persistAccountPlayerNickname(accountKey, value)
+      : persistGuestPlayerNickname(value);
+    if (identityRef.current) {
+      identityRef.current.nickname = savedNickname;
+      identityRef.current.hasNickname = true;
+    }
+    setNickname(savedNickname);
+    setNicknameRoomId(undefined);
   }, []);
   const roomId = /^\/r\/([a-zA-Z0-9_-]{1,128})$/.exec(path)?.[1];
+
+  // A phase is reported only after membership is confirmed, in either lobby UI.
+  const onInviteRoomPhase = useCallback(
+    (id: string, phase?: RoomPresence["phase"]) => {
+      const currentRoomId = /^\/r\/([a-zA-Z0-9_-]{1,128})$/.exec(
+        window.location.pathname,
+      )?.[1];
+      if (id !== currentRoomId || window.history.state?.createdRoomId === id)
+        return;
+      const identity = identityRef.current;
+      if (!identity || identity.hasNickname) return;
+      if (phase === "playing") changeNickname(identity.nickname);
+      else setNicknameRoomId(phase === "lobby" ? id : undefined);
+    },
+    [changeNickname],
+  );
+  const nicknameEntryGeneration = entryGeneration.current;
+  const nicknamePrompt = nicknameRoomId && nicknameRoomId === roomId && (
+    <InviteNicknameDialog
+      key={`nickname:${nicknameRoomId}`}
+      nickname={nickname}
+      onComplete={(value) => {
+        if (identityRef.current?.hasNickname || entryGeneration.current !== nicknameEntryGeneration || readAppLocation() !== location)
+          return;
+        changeNickname(value);
+      }}
+    />
+  );
 
   useEffect(() => {
     if (roomId) setEntryStatus(undefined);
@@ -252,25 +300,29 @@ export default function App() {
 
   if (roomId && !visibleSoloGame) {
     return (
-      <RoomHost
-        key={roomId}
-        identityReady={identityReady}
-        platformSession={platformSession}
-        nickname={nickname}
-        roomId={roomId}
-        onBack={() =>
-          navigate(roomReturnPath(roomId, window.history.state), true)
-        }
-        onGameDiscovered={(game) => {
-          saveRecentGame(game);
-          if (game.embeddedLobby) {
-            setSoloGame(game);
-            setEmbeddedRoomId(roomId);
-            setEmbeddedEntryRoomId(roomId);
+      <>
+        <RoomHost
+          key={roomId}
+          identityReady={identityReady}
+          platformSession={platformSession}
+          nickname={nickname}
+          roomId={roomId}
+          onBack={() =>
+            navigate(roomReturnPath(roomId, window.history.state), true)
           }
-        }}
-        onNicknameChange={changeNickname}
-      />
+          onGameDiscovered={(game) => {
+            saveRecentGame(game);
+            if (game.embeddedLobby) {
+              setSoloGame(game);
+              setEmbeddedRoomId(roomId);
+              setEmbeddedEntryRoomId(roomId);
+            }
+          }}
+          onNicknameChange={changeNickname}
+          onInviteRoomPhase={onInviteRoomPhase}
+        />
+        {nicknamePrompt}
+      </>
     );
   }
 
@@ -304,12 +356,16 @@ export default function App() {
           waitForIdentity={waitForIdentity}
           onRoomChange={changeEmbeddedRoom}
           initialRoomId={embeddedEntryRoomId}
+          onInviteRoomPhase={
+            embeddedEntryRoomId ? onInviteRoomPhase : undefined
+          }
           nickname={nickname}
           platformSession={platformSession}
           onNicknameChange={changeNickname}
           onBack={() => retireSoloGame(() => navigate("/", true))}
         />
       )}
+      {nicknamePrompt}
       {overlayStatus && (
         <EntryOverlay status={overlayStatus} onCancel={cancelEntry} />
       )}

@@ -189,6 +189,7 @@ export default function PlayerProfileMenu({
         <Dialog
           title={t("editNickname")}
           onDismiss={() => setNicknameDialogOpen(false)}
+          actionsLayout="split"
           actions={[
             { label: t("cancel") },
             {

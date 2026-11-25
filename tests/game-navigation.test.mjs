@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
+import { webcrypto } from "node:crypto";
 
 const sourceRoot = new URL("../apps/web/src/", import.meta.url);
 const flush = async () => {
   for (let i = 0; i < 20; i++) await Promise.resolve();
 };
 const jsx = (type, props, key) => ({ type, props, key });
-function load(path, imports, window) {
+function load(path, imports, window, globals = {}) {
   const source = readFileSync(new URL(path, sourceRoot), "utf8");
   const { outputText } = ts.transpileModule(source, {
     fileName: path,
@@ -26,6 +27,7 @@ function load(path, imports, window) {
     URL,
     Error,
     window,
+    ...globals,
     require: (name) =>
       imports[name] ?? { __esModule: true, default: name.split("/").at(-1) },
   });
@@ -57,6 +59,9 @@ function renderer() {
           }
         },
       ];
+    },
+    useLayoutEffect(f, deps) {
+      react.useEffect(f, deps);
     },
     useRef(value) {
       const i = index++;
@@ -216,16 +221,24 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
     common,
     window,
   );
+  const profileKey = "playweft:player-profiles:v1";
+  const storage = new Map([[profileKey, JSON.stringify(overrides.profiles ?? { guest: "Player", accounts: {} })]]);
+  const profileWrites = [];
+  const profiles = load("features/account/player-profile.ts", {}, window, {
+    crypto: webcrypto,
+    navigator: { language: "en" },
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => { storage.set(key, value); profileWrites.push(JSON.parse(value)); },
+    },
+  });
   const App = load(
     "app/App.tsx",
     {
       ...common,
       react: appRenderer.react,
       "@/app/use-pwa-update": { usePwaUpdate: () => ({}) },
-      "@/features/account/player-profile": {
-        readGuestPlayerNickname: () => "Player",
-        readAccountPlayerNickname: (_key, name) => name ?? "Player",
-      },
+      "@/features/account/player-profile": profiles,
       "@/features/game/use-game-viewport": { prepareGameOrientation() {} },
     },
     window,
@@ -257,6 +270,8 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
     window,
     links,
     history,
+    profiles,
+    profileWrites,
     get tree() {
       return tree;
     },
@@ -1093,4 +1108,151 @@ test("OIDC profile menus render an account identity and configured SSO login wit
   assert.ok(signed.includes("signOut"));
   assert.ok(!signed.includes("signInWithSso"));
   assert.ok(!signed.includes(" · X"));
+});
+
+test("reading profiles and visiting home do not generate saved nicknames or mix account profiles", async () => {
+  const f = fixture("/", game, { profiles: { accounts: {} } });
+  assert.equal(f.profiles.readGuestPlayerNickname(), "");
+  assert.equal(f.profiles.readAccountPlayerNickname("account"), "");
+  assert.equal(f.profiles.readAccountPlayerNickname("account", "  SSO name  "), "SSO name");
+  await f.settle();
+  const nickname = find(f.tree, "Home").props.nickname;
+  assert.match(nickname, /^Player-[A-Z2-9]{4}$/);
+  await f.settle();
+  assert.equal(find(f.tree, "Home").props.nickname, nickname);
+  assert.equal(f.profileWrites.length, 0);
+  f.profiles.persistAccountPlayerNickname("account", "Account name");
+  assert.equal(f.profiles.readGuestPlayerNickname(), "");
+  f.profiles.persistGuestPlayerNickname("Guest name");
+  assert.equal(f.profiles.readAccountPlayerNickname("account"), "Account name");
+  f.dispose();
+});
+
+test("invite nickname submission saves once after joining and updates subsequent room identity", async () => {
+  const f = fixture("/r/FZCC", game, { profiles: { accounts: {} } });
+  await f.settle();
+  assert.equal(find(f.tree, "InviteNicknameDialog"), undefined);
+  const room = find(f.tree, "RoomHost");
+  room.props.onInviteRoomPhase("FZCC", "lobby");
+  await f.settle();
+  const prompt = find(f.tree, "InviteNicknameDialog");
+  assert.ok(prompt);
+  assert.equal(f.profileWrites.length, 0);
+  prompt.props.onComplete("  New nickname  ");
+  prompt.props.onComplete("Duplicate click");
+  await f.settle();
+  assert.equal(f.profileWrites.length, 1);
+  assert.equal(f.profiles.readGuestPlayerNickname(), "New nickname");
+  assert.equal(find(f.tree, "RoomHost").props.nickname, "New nickname");
+  assert.equal(find(f.tree, "InviteNicknameDialog"), undefined);
+  room.props.onBack();
+  await f.settle();
+  assert.equal(await find(f.tree, "Home").props.waitForIdentity(), "New nickname");
+  f.dispose();
+});
+
+test("skip and game start remember the temporary nickname and never overwrite it with a late draft", async () => {
+  for (const outcome of ["skip", "start", "already-playing"]) {
+    const f = fixture("/r/FZCC", game, { profiles: { accounts: {} } });
+    await f.settle();
+    const room = find(f.tree, "RoomHost"), nickname = room.props.nickname;
+    room.props.onInviteRoomPhase("FZCC", outcome === "already-playing" ? "playing" : "lobby");
+    await f.settle();
+    const prompt = find(f.tree, "InviteNicknameDialog");
+    if (outcome === "skip") prompt.props.onComplete(prompt.props.nickname);
+    if (outcome === "start") {
+      room.props.onInviteRoomPhase("FZCC", "playing");
+      prompt.props.onComplete("Unsubmitted draft");
+    }
+    await f.settle();
+    assert.equal(find(f.tree, "InviteNicknameDialog"), undefined);
+    assert.equal(f.profiles.readGuestPlayerNickname(), nickname);
+    assert.equal(f.profileWrites.length, 1);
+    room.props.onBack();
+    await f.settle();
+    find(f.tree, "Home").props.onNavigate("/r/NEXT");
+    await f.settle();
+    find(f.tree, "RoomHost").props.onInviteRoomPhase("NEXT", "lobby");
+    await f.settle();
+    assert.equal(find(f.tree, "InviteNicknameDialog"), undefined);
+    assert.equal(f.profileWrites.length, 1);
+    f.dispose();
+  }
+});
+
+test("failed or abandoned invitations do not save names, and room creators are not prompted", async () => {
+  for (const joined of [false, true]) {
+    const f = fixture("/r/FZCC", game, { profiles: { accounts: {} } });
+    await f.settle();
+    const room = find(f.tree, "RoomHost");
+    if (joined) room.props.onInviteRoomPhase("FZCC", "lobby");
+    await f.settle();
+    const prompt = find(f.tree, "InviteNicknameDialog");
+    room.props.onBack();
+    await f.settle();
+    prompt?.props.onComplete("Late dismiss");
+    room.props.onInviteRoomPhase("FZCC", "playing");
+    assert.equal(f.profileWrites.length, 0);
+    find(f.tree, "Home").props.onNavigate("/r/FZCC");
+    await f.settle();
+    prompt?.props.onComplete("Dismissed after returning to the same URL");
+    assert.equal(f.profileWrites.length, 0);
+    f.dispose();
+  }
+  const creator = fixture("/r/FZCC", game, {
+    profiles: { accounts: {} }, historyState: { createdRoomId: "FZCC" },
+  });
+  await creator.settle();
+  find(creator.tree, "RoomHost").props.onInviteRoomPhase("FZCC", "lobby");
+  await creator.settle();
+  assert.equal(find(creator.tree, "InviteNicknameDialog"), undefined);
+  assert.equal(creator.profileWrites.length, 0);
+  creator.dispose();
+});
+
+test("embedded lobby invitations share the prompt and preserve account isolation", async () => {
+  for (const accountName of ["", "SSO name"]) {
+    const f = fixture("/r/FZCC", game, {
+      profiles: { guest: "Guest name", accounts: {} },
+      getPlatformSession: async () => ({ provider: "oidc", accountKey: "account", name: accountName }),
+    });
+    await f.settle();
+    find(f.tree, "RoomHost").props.onGameDiscovered({ ...game, embeddedLobby: true });
+    await f.settle();
+    const host = find(f.tree, "SoloHost");
+    host.props.onRoomChange("FZCC");
+    await f.settle();
+    host.props.onInviteRoomPhase("FZCC", "lobby");
+    await f.settle();
+    const prompt = find(f.tree, "InviteNicknameDialog");
+    assert.equal(Boolean(prompt), !accountName);
+    if (prompt) prompt.props.onComplete("Account name");
+    await f.settle();
+    assert.equal(f.profiles.readGuestPlayerNickname(), "Guest name");
+    assert.equal(f.profiles.readAccountPlayerNickname("account"), accountName ? "" : "Account name");
+    assert.equal(f.profileWrites.length, accountName ? 0 : 1);
+    f.dispose();
+  }
+});
+
+test("invite nickname drafts remain local and whitespace cannot be submitted", () => {
+  const r = renderer(), completions = [];
+  const Prompt = load("features/account/InviteNicknameDialog.tsx", {
+    react: r.react,
+    "react/jsx-runtime": { jsx, jsxs: jsx },
+    "@/app/i18n": { useI18n: () => ({ t: (key) => key }) },
+    "./player-profile": { MAX_PLAYER_NICKNAME_LENGTH: 24, normalizePlayerNickname: value => value.trim().slice(0, 24) },
+  });
+  const props = { nickname: "Player-1234", onComplete: value => completions.push(value) };
+  let tree = r.render(Prompt.default, props);
+  find(tree, "input").props.onChange({ target: { value: "   " } });
+  tree = r.render(Prompt.default, props);
+  find(tree, "form").props.onSubmit({ preventDefault() {} });
+  assert.deepEqual(completions, []);
+  find(tree, "input").props.onChange({ target: { value: "  Draft  " } });
+  tree = r.render(Prompt.default, props);
+  assert.deepEqual(completions, []);
+  find(tree, "form").props.onSubmit({ preventDefault() {} });
+  assert.deepEqual(completions, ["Draft"]);
+  r.dispose();
 });

@@ -19,6 +19,8 @@ interface DialogProps {
   children: ReactNode;
   onDismiss(): void;
   actions?: DialogAction[];
+  actionsLayout?: "default" | "split";
+  footer?: ReactNode;
   contentLayout?: "padded" | "flush";
   size?: "default" | "wide" | "large";
   fullscreen?: boolean;
@@ -29,6 +31,8 @@ export default function Dialog({
   children,
   onDismiss,
   actions,
+  actionsLayout = "default",
+  footer,
   contentLayout = "padded",
   size = "default",
   fullscreen = false,
@@ -95,20 +99,25 @@ export default function Dialog({
         <div className={`dialog-content dialog-content-${contentLayout}`}>
           {children}
         </div>
-        {actions && (
-          <footer className="dialog-actions">
-            {actions.map((action) => (
-              <button
-                key={action.label}
-                className={`dialog-action${action.variant ? ` dialog-action-${action.variant}` : ""}`}
-                type="button"
-                onClick={() => close(action.onSelect)}
-              >
-                {action.label}
-              </button>
-            ))}
-          </footer>
-        )}
+        {footer ??
+          (actions && (
+            <footer className={actionsLayout === "split" ? "dialog-split-actions" : "dialog-actions"}>
+              {actions.map((action) => (
+                <button
+                  key={action.label}
+                  className={
+                    actionsLayout === "split"
+                      ? action.variant
+                      : `dialog-action${action.variant ? ` dialog-action-${action.variant}` : ""}`
+                  }
+                  type="button"
+                  onClick={() => close(action.onSelect)}
+                >
+                  {action.label}
+                </button>
+              ))}
+            </footer>
+          ))}
       </section>
     </dialog>
   );

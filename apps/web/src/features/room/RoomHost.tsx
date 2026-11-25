@@ -1,3 +1,4 @@
+import type { RoomPresence } from "@playweft/game-protocol";
 import { useEffect, useRef } from "react";
 import type { PlatformSessionStatus } from "@/platform/platform-api";
 import ErrorToast from "@/components/ErrorToast";
@@ -25,6 +26,7 @@ interface RoomHostProps {
   onBack(): void;
   onGameDiscovered(game: DiscoveredGame): void;
   onNicknameChange(value: string): void;
+  onInviteRoomPhase?(roomId: string, phase?: RoomPresence["phase"]): void;
 }
 
 export default function RoomHost(props: RoomHostProps) {
@@ -51,6 +53,23 @@ export default function RoomHost(props: RoomHostProps) {
   useEffect(() => {
     if (!gameViewport.deferGameLoad) void session?.activate();
   }, [session, state.loadedGame, gameViewport.deferGameLoad]);
+
+  useEffect(() => {
+    const id = props.roomId;
+    if (id)
+      props.onInviteRoomPhase?.(
+        id,
+        state.lifecycle === "joined" && state.selfId
+          ? state.presence?.phase
+          : undefined,
+      );
+  }, [
+    props.roomId,
+    props.onInviteRoomPhase,
+    state.lifecycle,
+    state.selfId,
+    state.presence?.phase,
+  ]);
 
   if (state.entryFailure) {
     return (

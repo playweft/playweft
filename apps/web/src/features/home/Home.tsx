@@ -46,7 +46,7 @@ interface HomeProps {
   suppressGameShelves: boolean;
   nickname: string;
   waitForIdentity(): Promise<string>;
-  onNavigate(path: string, replace?: boolean): void;
+  onNavigate(path: string, replace?: boolean, state?: Record<string, unknown>): void;
   onBeginEntry(): () => boolean;
   onClaimExternalGameUrl(url: string): boolean;
   onEntryStatus(status: string | undefined): void;
@@ -168,7 +168,9 @@ export default function Home({
       if (cancelled()) return;
       rememberGame(game);
       onEntryStatus(t("loadingGame"));
-      onNavigate(`/r/${room.roomId}`, Boolean(externalGameUrl));
+      onNavigate(`/r/${room.roomId}`, Boolean(externalGameUrl), {
+        createdRoomId: room.roomId,
+      });
     } catch (reason) {
       if (cancelled()) return;
       onEntryStatus(undefined);

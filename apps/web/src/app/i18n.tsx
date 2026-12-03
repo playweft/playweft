@@ -7,10 +7,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { locales, readSettings, updateSettings, type Locale } from "./settings";
 
-export const locales = ["en", "zh-CN"] as const;
-export type Locale = (typeof locales)[number];
-const LOCALE_STORAGE_KEY = "playweft:locale:v1";
+export { locales, type Locale } from "./settings";
 
 export function localeDisplayName(locale: Locale): string {
   try {
@@ -504,8 +503,8 @@ const I18nContext = createContext<I18nContextValue | undefined>(undefined);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, updateLocale] = useState<Locale>(() => {
     try {
-      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (saved === "en" || saved === "zh-CN") return saved;
+      const saved = readSettings().locale;
+      if (saved) return saved;
     } catch {
       // Browser language remains available when local storage is blocked.
     }
@@ -515,7 +514,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (!locales.includes(nextLocale)) return;
     updateLocale(nextLocale);
     try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+      updateSettings({ locale: nextLocale });
     } catch {
       // Language selection still applies for the current page.
     }

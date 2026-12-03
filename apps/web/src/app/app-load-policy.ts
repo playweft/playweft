@@ -1,24 +1,23 @@
-const SETTINGS_STORAGE_KEY = "playweft:settings:v1";
+import {
+  readSettings,
+  SETTINGS_STORAGE_KEY,
+  updateSettings,
+  type AppLoadPolicy,
+} from "./settings";
+
+export {
+  appLoadPolicies,
+  isAppLoadPolicy,
+  type AppLoadPolicy,
+} from "./settings";
+
 const SETTINGS_CACHE = "playweft:settings:v1";
 const SETTINGS_REQUEST = "/.playweft/settings";
 const APP_MANIFEST_CACHE = "playweft:manifests:v1";
 const FEATURED_LIST_CACHE = "playweft:featured-lists:v1";
 
-export const appLoadPolicies = [
-  "cache-disabled",
-  "network-first",
-  "update-prompt",
-  "local-only",
-] as const;
-
-export type AppLoadPolicy = (typeof appLoadPolicies)[number];
-
 const DEFAULT_APP_LOAD_POLICY: AppLoadPolicy = "cache-disabled";
 const changeEvent = "playweft:settings-change";
-
-interface StoredSettings {
-  appLoadPolicy?: AppLoadPolicy;
-}
 
 export function readAppLoadPolicy(): AppLoadPolicy {
   if (typeof window === "undefined") return DEFAULT_APP_LOAD_POLICY;
@@ -38,7 +37,7 @@ export function subscribeToAppLoadPolicy(onChange: () => void): () => void {
 }
 
 export async function applyAppLoadPolicy(policy: AppLoadPolicy): Promise<void> {
-  writeSettings({ ...readSettings(), appLoadPolicy: policy });
+  updateSettings({ appLoadPolicy: policy });
   window.dispatchEvent(new Event(changeEvent));
   await enforceAppLoadPolicy(policy);
 }
@@ -51,39 +50,6 @@ export async function enforceAppLoadPolicy(
     return;
   }
   await savePolicyForServiceWorker(policy);
-}
-
-export function isAppLoadPolicy(value: unknown): value is AppLoadPolicy {
-  return (
-    typeof value === "string" &&
-    appLoadPolicies.includes(value as AppLoadPolicy)
-  );
-}
-
-function readSettings(): StoredSettings {
-  return parseSettings(window.localStorage.getItem(SETTINGS_STORAGE_KEY));
-}
-
-function parseSettings(value: string | null): StoredSettings {
-  if (!value) return {};
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (
-      parsed === null ||
-      typeof parsed !== "object" ||
-      Array.isArray(parsed)
-    ) {
-      return {};
-    }
-    const appLoadPolicy = (parsed as Record<string, unknown>).appLoadPolicy;
-    return isAppLoadPolicy(appLoadPolicy) ? { appLoadPolicy } : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeSettings(settings: StoredSettings): void {
-  window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
 }
 
 async function savePolicyForServiceWorker(

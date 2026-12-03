@@ -753,3 +753,73 @@
     animation: none;
   }
 }
+
+.library-text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--color-primary-hover);
+  background: transparent;
+}
+
+.library-status,
+.library-error {
+  color: #737982;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.library-error {
+  color: #b3261e;
+}
+
+.game-import-source {
+  color: #526455;
+  overflow-wrap: anywhere;
+}
+
+.game-import-form {
+  display: grid;
+  gap: 12px;
+}
+
+.game-import-form p {
+  margin: 0;
+}
+
+.game-import-preview {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-import-preview label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+
+.game-import-preview input {
+  flex: 0 0 auto;
+  accent-color: var(--color-primary);
+}
+
+.game-import-preview img {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.game-import-preview small {
+  margin-left: auto;
+  color: #737982;
+  white-space: nowrap;
+}

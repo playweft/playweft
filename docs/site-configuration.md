@@ -88,14 +88,19 @@ Broken images are hidden. Omit `banners` or use `[]` to show none. Image and lin
 URLs accept HTTP(S) or relative paths; executable URLs and credentials are rejected.
 Place local images in `apps/web/public/banners/` and reference `/banners/...`.
 
-## Recommended games
+## Preinstalled games
+
+The homepage reads `featuredGames` as a dynamic preinstalled game list. New configured games
+appear automatically. User additions are stored separately, and removed game IDs remain hidden
+across refreshes and deployment changes. No local list initialization is performed. See
+[game lists and imports](game-collections.md) for visibility, import links, and storage behavior.
 
 Each `featuredGames` entry references either a game Manifest or another JSON
 list. Remote lists keep the original array format (they are not site configs)
 and may reference more lists. Relative URLs resolve against the containing list.
 Both remote lists and game Manifests must allow the Playweft frontend origin
 through CORS. Card metadata is fetched from each Manifest. The loader displays
-successful requests progressively, preserves configured order, ignores failures,
+successful requests progressively, preserves configured order, reports failed entries,
 deduplicates by Manifest ID, and limits recursion, requests, size, and duration.
 
 ## Custom configuration path
@@ -105,7 +110,7 @@ When the deployment file is elsewhere, set
 against the command's initial working directory. Missing explicit files, invalid
 JSON, or invalid configuration fail the build. Without a file, or when
 `featuredGames` is omitted, the built-in RPS recommendation is used; an explicit
-`featuredGames: []` disables recommendations.
+`featuredGames: []` disables preset games without removing user-added games.
 
 ## Migrating older deployments
 

@@ -18,7 +18,7 @@ function fixture(sortable=false) {
   const jsx=(type,props,key)=>({type,props,key});
   const imports={
     "react/jsx-runtime":{jsx,jsxs:jsx},
-    react:{useRef:value=>({current:value}),useState:value=>[value,()=>{}],useCallback:fn=>fn,
+    react:{useId:()=>"test-shelf-title",useRef:value=>({current:value}),useState:value=>[value,()=>{}],useCallback:fn=>fn,
       useEffect:fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);},useLayoutEffect(){}},
     "@/features/game/game-launch-link":{gameLaunchPath:()=>"/g/demo/"},
     "@/app/i18n":{useI18n:()=>({locale:"en"}),localizeGameName:game=>game.name},
@@ -30,7 +30,7 @@ function fixture(sortable=false) {
   const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}});
   const module={exports:{}};
   vm.runInNewContext(outputText,{module,exports:module.exports,window,require:name=>{assert.ok(name in imports,name);return imports[name];}});
-  const tree=module.exports.default({title:"Games",kind:sortable?"favorite":"recommended",games:sortable?[game,{...game,manifestId:"other"}]:[game],onSelect:game=>selections.push(game),onOpenMenu:(...args)=>menus.push(args),...(sortable?{onReorder(){}}:{})});
+  const tree=module.exports.default({title:"Games",kind:sortable?"favorite":"library",games:sortable?[game,{...game,manifestId:"other"}]:[game],onSelect:game=>selections.push(game),onOpenMenu:(...args)=>menus.push(args),...(sortable?{onReorder(){}}:{})});
   const section=sortable?tree.props.children.props.children:tree;
   const target={};section.props.ref.current={contains:value=>value===target};
   let card=section.props.children[1].props.children[0];

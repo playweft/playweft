@@ -3,7 +3,10 @@ import MobileSearch, { type SearchDialogHandle } from "./MobileSearch";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createGuestSession, type PlatformSessionStatus } from "@/platform/platform-api";
-import { useFeaturedGames } from "@/features/library/featured-games";
+import { useGameLibrary } from "@/features/library/use-game-library";
+import GameLibrary from "@/features/library/GameLibrary";
+import { uniqueGames } from "@/features/library/game-list";
+import { removeLibraryGame } from "@/features/library/game-library";
 import ErrorToast from "@/components/ErrorToast";
 import GameHelpDialog from "@/features/game/GameHelpDialog";
 import GameInfoPanel from "@/features/game/GameInfoPanel";
@@ -43,6 +46,7 @@ interface HomeProps {
   platformSession?: PlatformSessionStatus;
   externalGameUrl?: string;
   externalGameMode?: string;
+  externalCollectionUrl?: string;
   suppressGameShelves: boolean;
   nickname: string;
   waitForIdentity(): Promise<string>;
@@ -64,6 +68,7 @@ export default function Home({
   platformSession,
   externalGameUrl,
   externalGameMode,
+  externalCollectionUrl,
   suppressGameShelves,
   nickname,
   waitForIdentity,
@@ -89,10 +94,11 @@ export default function Home({
   const [favoriteGamePhases, setFavoriteGamePhases] = useState<
     Record<string, ShelfGamePhase>
   >({});
-  const featuredGames = useFeaturedGames(!suppressGameShelves);
+  const gameLibrary = useGameLibrary(!suppressGameShelves);
+  const searchableGames = uniqueGames([...gameLibrary.games, ...favoriteGames, ...recentGames]);
   const searchInput = parseLaunchInput(gameUrl);
   const searchQuery = searchInput.kind === "search" ? searchInput.query.toLocaleLowerCase() : "";
-  const searchResults = searchQuery ? featuredGames.filter((game) =>
+  const searchResults = searchQuery ? searchableGames.filter((game) =>
     [game.name, ...Object.values(game.translations ?? {}).map((value) => value.name ?? "")]
       .some((name) => name.toLocaleLowerCase().includes(searchQuery)),
   ) : [];
@@ -217,7 +223,7 @@ export default function Home({
         void joinRoomById(input.roomId);
         return;
       }
-      if (input.kind === "game-link") {
+      if (input.kind === "game-link" || input.kind === "collection-link") {
         onNavigate(input.path);
         return;
       }
@@ -459,15 +465,12 @@ export default function Home({
                 onOpenMenu={openGameMenu}
               />
             )}
-            <GameShelf
-              title={t("recommended")}
-              kind="recommended"
-              games={featuredGames}
-              activeGameId={
-                gameMenu?.kind === "recommended"
-                  ? gameMenu.game.manifestId
-                  : undefined
-              }
+            <GameLibrary
+              state={gameLibrary}
+              externalUrl={externalCollectionUrl}
+              onDismissExternal={() => onNavigate("/", true)}
+              activeKind={gameMenu?.kind}
+              activeGameId={gameMenu?.game.manifestId}
               onSelect={(game) => onNavigate(gameLaunchPath(game.manifestUrl))}
               onOpenMenu={openGameMenu}
             />
@@ -483,7 +486,8 @@ export default function Home({
           game={gameMenu.game}
           position={gameMenu.position}
           isFavorite={favoriteIds.has(gameMenu.game.manifestId)}
-          canDelete={gameMenu.kind === "recent"}
+          canDelete={gameMenu.kind === "recent" || (gameMenu.kind === "library" && !gameLibrary.storageError)}
+          deleteLabel={gameMenu.kind === "library" ? t("removeGame") : undefined}
           closeRequested={gameMenuClosing}
           onClose={() => {
             setGameMenuClosing(false);
@@ -491,7 +495,11 @@ export default function Home({
           }}
           onShowInfo={() => setGameInfo(gameMenu.game)}
           onToggleFavorite={() => toggleFavorite(gameMenu.game)}
-          onDelete={() => deleteRecent(gameMenu.game)}
+          onDelete={() => {
+            if (gameMenu.kind === "recent") { deleteRecent(gameMenu.game); return; }
+            try { removeLibraryGame(gameMenu.game.manifestId); }
+            catch { setError(t("librarySaveError")); }
+          }}
         />
       )}
       {gameInfo && (

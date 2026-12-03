@@ -19,6 +19,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useId,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -31,11 +32,12 @@ import { localizeGameName, useI18n } from "@/app/i18n";
 import type { MenuPosition } from "@/components/Menu";
 
 export type ShelfGame = DiscoveredGame;
-export type GameShelfKind = "favorite" | "recent" | "recommended";
+export type GameShelfKind = "favorite" | "recent" | "library";
 export type ShelfGamePhase = "entering" | "exiting";
 
 interface GameShelfProps {
   title: string;
+  showTitle?: boolean;
   kind: GameShelfKind;
   games: ShelfGame[];
   activeGameId?: string;
@@ -102,6 +104,7 @@ const SORTABLE_TRANSITION = {
 
 export default function GameShelf({
   title,
+  showTitle = true,
   kind,
   games,
   activeGameId,
@@ -145,7 +148,7 @@ export default function GameShelf({
       },
     }),
   );
-  const titleId = `${title.toLowerCase().replaceAll(" ", "-")}-title`;
+  const titleId = useId();
   const clearTouchMenuPress = () => {
     const press = touchMenuPress.current;
     if (press?.timer !== undefined) window.clearTimeout(press.timer);
@@ -204,7 +207,8 @@ export default function GameShelf({
   const content = (
     <section
       className="game-shelf"
-      aria-labelledby={titleId}
+      aria-labelledby={showTitle ? titleId : undefined}
+      aria-label={showTitle ? undefined : title}
       ref={shelf}
       onPointerDownCapture={() => {
         suppressActivation.current = false;
@@ -213,9 +217,9 @@ export default function GameShelf({
         suppressActivation.current = false;
       }}
     >
-      <div className="shelf-heading">
+      {showTitle && <div className="shelf-heading">
         <h2 id={titleId}>{title}</h2>
-      </div>
+      </div>}
       <div className="shelf-row">
         {games.map((game) => {
           const props: ShelfGameCardProps = {

@@ -200,6 +200,7 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
       createRoom: overrides.createRoom ?? (async () => ({ roomId: "FZCC" })),
     },
   };
+  common["@/features/library/game-library"] = { refreshKnownLibraryGame() {} };
   common["@playweft/game-protocol"] = load(
     "../../../packages/game-protocol/src/index.ts",
     {},
@@ -216,6 +217,7 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
     common,
     window,
   );
+  common["@/features/library/game-list"] = load("features/library/game-list.ts", common, window);
   common["./launch-input"] = load(
     "features/home/launch-input.ts",
     common,
@@ -251,8 +253,8 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
       {
         ...common,
         react: homeRenderer.react,
-        "@/features/library/featured-games": {
-          useFeaturedGames: () => [selectedGame],
+        "@/features/library/use-game-library": {
+          useGameLibrary: () => ({ library: { addedGames: [], hiddenGameIds: [] }, games: [selectedGame], loading: false }),
         },
         "@/features/library/favorite-games": { readFavoriteGames: () => [] },
         "@/features/library/library-game": {
@@ -350,7 +352,7 @@ test("share links omit mode; solo links preserve manifest query and localhost pr
 test("homepage game selection pushes one entry; solo selection replaces it and back/forward restore the correct view", async () => {
   const f = fixture();
   await f.settle();
-  find(f.home, "GameShelf").props.onSelect(game);
+  (find(f.home, "GameShelf") ?? find(f.home, "GameLibrary")).props.onSelect(game);
   await f.settle();
   assert.equal(f.history.length, 3);
   assert.ok(find(f.home, "LaunchChoiceDialog"));
@@ -608,7 +610,7 @@ test("solo preference bypasses selection for cards and share links, replaces the
   const preferred = { ...game, launchMode: "solo" };
   const f = fixture("/", preferred);
   await f.settle();
-  find(f.home, "GameShelf").props.onSelect(preferred);
+  (find(f.home, "GameShelf") ?? find(f.home, "GameLibrary")).props.onSelect(preferred);
   await f.settle();
   assert.ok(find(f.tree, "SoloHost"));
   assert.equal(f.history.length, 3);
@@ -800,7 +802,7 @@ test("fresh alias solo links restore directly and shelf selection generates alia
   f.dispose();
   const home = fixture("/", game, { urlMappings });
   await home.settle();
-  find(home.home, "GameShelf").props.onSelect(game);
+  (find(home.home, "GameShelf") ?? find(home.home, "GameLibrary")).props.onSelect(game);
   await home.settle();
   assert.equal(home.window.location.pathname, "/abc/demo/");
   assert.equal(home.window.location.search, "");
@@ -818,7 +820,7 @@ test("direct-launch entries omit mode through selection, refresh and back/forwar
       const expected = aliases ? "/g/demo/" : "/?game=game.example/demo/";
       const f = fixture("/", direct, { urlMappings });
       await f.settle();
-      find(f.home, "GameShelf").props.onSelect(direct);
+      (find(f.home, "GameShelf") ?? find(f.home, "GameLibrary")).props.onSelect(direct);
       await f.settle();
       assert.ok(find(f.tree, "SoloHost"));
       assert.equal(
@@ -890,7 +892,7 @@ test("direct games return from API-created rooms without adding a solo override,
   }
 });
 
-test("plain search filters recommended names without probing or navigating, and keeps the dialog open", async () => {
+test("plain search filters available game names without probing or navigating, and keeps the dialog open", async () => {
   let probes = 0;
   const f = fixture("/", game, {
     probeGame: async () => {
@@ -1021,7 +1023,7 @@ test("returning home reuses the app account session without another profile requ
     find(f.home, "PlayerProfileMenu").props.platformSession,
     session,
   );
-  find(f.home, "GameShelf").props.onSelect({ ...game, launchMode: "auto" });
+  (find(f.home, "GameShelf") ?? find(f.home, "GameLibrary")).props.onSelect({ ...game, launchMode: "auto" });
   await f.settle();
   find(f.tree, "SoloHost").props.onBack();
   await f.settle();
@@ -1255,4 +1257,32 @@ test("invite nickname drafts remain local and whitespace cannot be submitted", (
   find(tree, "form").props.onSubmit({ preventDefault() {} });
   assert.deepEqual(completions, ["Draft"]);
   r.dispose();
+});
+
+test("collection links open a preview without probing a game or creating a room, and dismiss with replace", async () => {
+  let probes=0, rooms=0;
+  const source='https://catalog.example/list.json?token=a%26b';
+  const f=fixture(`/?collection=${encodeURIComponent(source)}&game=game.example/demo/`,game,{
+    probeGame:async()=>{probes++;return game;},createRoom:async()=>{rooms++;return {roomId:'FZCC'};},
+  });
+  await f.settle();
+  const library=find(f.home,'GameLibrary');
+  assert.equal(library.props.externalUrl,source);
+  assert.equal(find(f.home,'LaunchChoiceDialog'),undefined);
+  assert.equal(find(f.tree,'SoloHost'),undefined);
+  assert.equal(probes,0);assert.equal(rooms,0);
+  library.props.onDismissExternal();await f.settle();
+  assert.equal(f.window.location.search,'');assert.equal(f.history.length,2);
+  f.dispose();
+});
+
+test("pasted collection links preserve the current platform origin and navigate to collection preview", async () => {
+  const f=fixture('/',game,{origin:'https://custom-platform.example'});
+  await f.settle();
+  const path='/?collection=https%3A%2F%2Fcatalog.example%2Fgames.json';
+  find(f.home,'MobileSearch').props.onChange(`https://custom-platform.example${path}`);
+  await f.settle();find(f.home,'MobileSearch').props.onSubmit();await f.settle();
+  assert.equal(find(f.home,'GameLibrary').props.externalUrl,'https://catalog.example/games.json');
+  assert.equal(f.window.location.search,path.slice(1));assert.equal(f.history.length,3);
+  f.dispose();
 });

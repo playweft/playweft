@@ -5,6 +5,7 @@ import {
   type DiscoveredGame,
   type LoadedGame,
 } from "./game-manifest";
+import { refreshKnownLibraryGame } from "@/features/library/game-library";
 import { useGameViewport } from "./use-game-viewport";
 
 type ManifestResult =
@@ -27,7 +28,11 @@ export function useSoloGameLaunch(discovered: DiscoveredGame, closing: boolean) 
     if (closing || viewport.deferGameLoad || loaded) return;
     let active = true;
     void loadGameManifest(manifestUrl).then(
-      (loaded) => { if (active) setResult({ url: manifestUrl, loaded }); },
+      (loaded) => {
+        if (!active) return;
+        refreshKnownLibraryGame(loaded.game);
+        setResult({ url: manifestUrl, loaded });
+      },
       (error: unknown) => { if (active) setResult({ url: manifestUrl, error }); },
     );
     return () => { active = false; };

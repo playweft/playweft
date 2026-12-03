@@ -19,6 +19,7 @@ import {
   type CloudflareAccountsResponse,
   type CloudflareStatus,
 } from "@/platform/platform-api";
+import RestorePresetGamesButton from "@/features/library/RestorePresetGamesButton";
 import ErrorToast from "@/components/ErrorToast";
 import { localeDisplayName, locales, useI18n, type Locale } from "@/app/i18n";
 
@@ -224,6 +225,7 @@ export default function SettingsDialog({ onBack }: { onBack(): void }) {
               />
             </label>
           </section>
+          <section className="settings-card" aria-label={t("games")}><RestorePresetGamesButton /></section>
           {cloudflareStatus?.enabled && (
             <section className="settings-card" aria-label="Cloudflare">
               {cloudflareStatus.connected ? (

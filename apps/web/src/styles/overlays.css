@@ -495,7 +495,7 @@
 }
 
 .dialog-wide {
-  width: min(600px, calc(100vw - 32px));
+  width: min(600px, 100%);
 }
 
 .dialog-large .dialog-content {

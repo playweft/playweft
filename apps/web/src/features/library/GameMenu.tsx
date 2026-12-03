@@ -10,6 +10,7 @@ interface GameMenuProps {
   position?: MenuPosition;
   isFavorite: boolean;
   canDelete: boolean;
+  deleteLabel?: string;
   closeRequested?: boolean;
   onClose(): void;
   onShowInfo(): void;
@@ -21,18 +22,22 @@ export interface GameMenuHandle {
   close(): void;
 }
 
-const GameMenu = forwardRef<GameMenuHandle, GameMenuProps>(function GameMenu({
-  game,
-  anchor,
-  position,
-  isFavorite,
-  canDelete,
-  closeRequested = false,
-  onClose,
-  onShowInfo,
-  onToggleFavorite,
-  onDelete,
-}, forwardedRef) {
+const GameMenu = forwardRef<GameMenuHandle, GameMenuProps>(function GameMenu(
+  {
+    game,
+    anchor,
+    position,
+    isFavorite,
+    canDelete,
+    deleteLabel,
+    closeRequested = false,
+    onClose,
+    onShowInfo,
+    onToggleFavorite,
+    onDelete,
+  },
+  forwardedRef,
+) {
   const { locale, t } = useI18n();
   const menu = useRef<MenuHandle>(null);
   useImperativeHandle(forwardedRef, () => ({
@@ -83,7 +88,7 @@ const GameMenu = forwardRef<GameMenuHandle, GameMenuProps>(function GameMenu({
           onClick={() => act(onDelete)}
         >
           <Trash2 aria-hidden="true" />
-          <span>{t("delete")}</span>
+          <span>{deleteLabel ?? t("delete")}</span>
         </button>
       )}
     </Menu>

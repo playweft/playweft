@@ -55,6 +55,7 @@ export function gameUrlFromExternalLaunch(
 ): string | undefined {
   const url = new URL(location, window.location.origin);
   if (url.origin !== window.location.origin) return undefined;
+  if (url.pathname === "/" && url.searchParams.has("collection")) return undefined;
   const mapped = gameUrlFromMappedPath(
     url.href,
     siteConfig.urlMappings,

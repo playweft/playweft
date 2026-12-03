@@ -5,6 +5,8 @@ import {
 } from "@/platform/platform-api";
 import EntryOverlay from "@/components/EntryOverlay";
 import Home from "@/features/home/Home";
+import { refreshKnownLibraryGame } from "@/features/library/game-library";
+import { collectionFromLocation } from "@/features/library/game-list";
 import InviteNicknameDialog from "@/features/account/InviteNicknameDialog";
 import type { RoomPresence } from "@playweft/game-protocol";
 import RoomHost from "@/features/room/RoomHost";
@@ -65,6 +67,7 @@ export default function App() {
   const soloGameRef = useRef<RecentGame | undefined>(undefined);
   const soloExitTimer = useRef<number | undefined>(undefined);
   const path = new URL(location, window.location.origin).pathname;
+  const externalCollectionUrl = collectionFromLocation(location);
   const externalGameUrl = gameUrlFromExternalLaunch(location);
   const externalGameMode = gameModeFromExternalLaunch(location);
   // soloGame caches a discovered Manifest; the URL decides which view is active.
@@ -312,6 +315,7 @@ export default function App() {
           }
           onGameDiscovered={(game) => {
             saveRecentGame(game);
+            refreshKnownLibraryGame(game);
             if (game.embeddedLobby) {
               setSoloGame(game);
               setEmbeddedRoomId(roomId);
@@ -336,6 +340,7 @@ export default function App() {
           key={location}
           externalGameUrl={visibleSoloGame ? undefined : externalGameUrl}
           externalGameMode={externalGameMode}
+          externalCollectionUrl={externalCollectionUrl}
           suppressGameShelves={Boolean(externalGameUrl || visibleSoloGame)}
           platformSession={platformSession}
           nickname={nickname}

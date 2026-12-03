@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,6 +39,7 @@ export default function Dialog({
   fullscreen = false,
 }: DialogProps) {
   const { t } = useI18n();
+  const titleId = useId();
   const [closing, setClosing] = useState(false);
   const afterClose = useRef<(() => void) | undefined>(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -72,7 +74,7 @@ export default function Dialog({
     <dialog
       ref={dialog}
       className={`dialog-layer${fullscreen ? " dialog-layer-fullscreen" : ""} ${closing ? "dialog-closing" : ""}`}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -87,7 +89,7 @@ export default function Dialog({
       />
       <section className={`dialog dialog-${size}${fullscreen ? " dialog-fullscreen" : ""}`}>
         <header className="dialog-header">
-          <h2 id="dialog-title">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button
             type="button"
             onClick={() => close()}

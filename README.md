@@ -17,7 +17,8 @@ Objects or the experimental browser-hosted WebRTC connection mode.
 - Use the platform lobby or build a lobby inside the game with the room SDK.
 - Keep authoritative multiplayer state on the server, with player-specific views
   for games with hidden information.
-- Customize recommendations, banners, and game URL aliases through JSON configuration.
+- Add games from collection links and hide unwanted preinstalled games.
+- Customize preinstalled games, banners, and game URL aliases through JSON configuration.
 - Support English and Simplified Chinese, with configurable loading and offline policies.
 
 ## Quick start
@@ -126,6 +127,7 @@ performed. Never commit deployment secrets or local configuration.
 | [Game integration](docs/game-integration/README.md) | Manifest, SDK, iframe bridge, and game capabilities |
 | [Room client](docs/room-client.md) | Room SDK and client connection behavior |
 | [Lua runtime](docs/lua-runtime.md) | Callbacks, timers, state visibility, and runtime limits |
+| [Game lists and imports](docs/game-collections.md) | Batch import links, dynamic presets, and local user choices |
 | [Site configuration](docs/site-configuration.md) | Recommendations, banners, share images, and URL aliases |
 | [Game URLs](docs/game-urls.md) | Launch modes, sharing, and browser history |
 | [Deployment](docs/deployment.md) | Cloudflare deployment, authentication, and room codes |

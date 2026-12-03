@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Dialog from "@/components/Dialog";
-import { useFeaturedGames, type FeaturedGame } from "@/features/library/featured-games";
+import { useGameLibrary } from "@/features/library/use-game-library";
 import type { DiscoveredGame as RecentGame } from "@/features/game/game-manifest";
 import { localizeGameName, useI18n } from "@/app/i18n";
 import { readRecentGames } from "@/features/library/recent-games";
@@ -14,10 +14,10 @@ export default function ChangeGameDialog({
   onClose,
   onSubmit,
 }: ChangeGameDialogProps) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const [url, setUrl] = useState("");
   const recentGames = readRecentGames();
-  const featuredGames = useFeaturedGames();
+  const { games: libraryGames } = useGameLibrary();
 
   return (
     <Dialog
@@ -63,8 +63,8 @@ export default function ChangeGameDialog({
         />
       )}
       <GameChoices
-        title={t("recommended")}
-        games={featuredGames}
+        title={t("games")}
+        games={libraryGames}
         selectedUrl={url}
         onSelect={setUrl}
       />
@@ -79,7 +79,7 @@ function GameChoices({
   onSelect,
 }: {
   title: string;
-  games: Array<RecentGame | FeaturedGame>;
+  games: RecentGame[];
   selectedUrl: string;
   onSelect(url: string): void;
 }) {

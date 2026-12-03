@@ -2,11 +2,9 @@ import type {
   JsonValue,
   RoomServer,
   RoomActionResponse,
-  RoomActionResult,
   RoomJoin,
   RoomLeave,
   RoomPresence,
-  RoomSnapshot,
   RoomStart,
 } from "@playweft/game-protocol";
 

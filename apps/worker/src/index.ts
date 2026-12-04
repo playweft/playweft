@@ -34,17 +34,17 @@ export { GameRoom };
 export type { Env };
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(request.url);
       if (request.method === "POST" && url.pathname === "/api/platform/guest") {
-        return issueGuestSession(request, env);
+        return await issueGuestSession(request, env);
       }
       if (
         request.method === "GET" &&
         url.pathname === "/api/platform/session"
       ) {
-        return platformSessionStatus(request, env);
+        return await platformSessionStatus(request, env);
       }
       if (
         request.method === "GET" &&
@@ -82,7 +82,7 @@ export default {
         request.method === "POST" &&
         url.pathname === "/api/platform/profile/avatar"
       ) {
-        return issueProfileAvatar(request, env);
+        return await issueProfileAvatar(request, env);
       }
       if (
         request.method === "GET" &&
@@ -100,10 +100,10 @@ export default {
         return await finishOidcLogin(request, env);
       }
       if (request.method === "GET" && url.pathname === "/api/auth/x/start") {
-        return startXOAuth(request, env);
+        return await startXOAuth(request, env);
       }
       if (request.method === "GET" && url.pathname === "/api/auth/x/callback") {
-        return finishXOAuth(request, env);
+        return await finishXOAuth(request, env);
       }
       if (
         request.method === "GET" &&
@@ -191,7 +191,7 @@ export default {
       if (request.method === "GET" && avatarMatch) {
         const roomId = avatarMatch[1]!;
         const token = avatarMatch[2]!;
-        return env.GAME_ROOMS.getByName(roomId).fetch(
+        return await env.GAME_ROOMS.getByName(roomId).fetch(
           new Request(new URL(`/avatars/${token}`, request.url), request),
         );
       }
@@ -201,7 +201,7 @@ export default {
           url.pathname,
         );
       if (request.method === "GET" && profileAvatarMatch) {
-        return serveProfileAvatar(request, env, profileAvatarMatch[1]!);
+        return await serveProfileAvatar(request, env, profileAvatarMatch[1]!);
       }
 
       const match =
@@ -230,7 +230,7 @@ export default {
       }
       const session = await requirePlatformSession(request, env);
       setForwardedIdentity(forwarded, session, endpoint === "profile-avatar");
-      return env.GAME_ROOMS.getByName(roomId).fetch(forwarded);
+      return await env.GAME_ROOMS.getByName(roomId).fetch(forwarded);
     } catch (error) {
       if (error instanceof CloudflareUpstreamError) {
         const requestId = crypto.randomUUID();

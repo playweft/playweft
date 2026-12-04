@@ -145,4 +145,5 @@ apps/web/site.config.local.json
 
 # Wrangler
 .wrangler/
+.playweft/
 **/.wrangler-dist/

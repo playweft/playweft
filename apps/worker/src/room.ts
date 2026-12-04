@@ -2139,7 +2139,7 @@ function validateServerUrl(value: string, manifestUrl: string): string {
 async function fetchServerSource(
   serverUrl: string,
   platformOrigin: string,
-  assets: Fetcher,
+  assets?: Fetcher,
 ): Promise<string> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), SERVER_FETCH_TIMEOUT_MS);
@@ -2152,7 +2152,7 @@ async function fetchServerSource(
     let response: Response;
     try {
       response =
-        new URL(serverUrl).origin === platformOrigin
+        assets && new URL(serverUrl).origin === platformOrigin
           ? await assets.fetch(request)
           : await fetch(request);
     } catch (error) {

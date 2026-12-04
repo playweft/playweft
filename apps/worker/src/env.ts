@@ -2,7 +2,7 @@ import type { GameRoom } from "./room";
 
 export interface Env {
   GAME_ROOMS: DurableObjectNamespace<GameRoom>;
-  ASSETS: Fetcher;
+  ASSETS?: Fetcher;
   AUTH_SECRET?: string;
   CLOUDFLARE_OAUTH_CLIENT_ID?: string;
   CLOUDFLARE_OAUTH_CLIENT_SECRET?: string;

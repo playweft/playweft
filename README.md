@@ -82,6 +82,10 @@ share images, and custom configuration paths.
 
 ## Deployment
 
+For a standalone backend on your own server, use
+`npx github:playweft/playweft --data-dir .playweft/`.
+See [self-hosting](docs/self-hosting.md) for HTTPS, persistence and service setup.
+
 Playweft deploys the frontend, API, and bundled example as one Cloudflare Worker,
 with Durable Objects for rooms. Use a Cloudflare account and choose the Worker
 name and domain in `apps/worker/wrangler.jsonc`.
@@ -105,6 +109,8 @@ and room code configuration.
 apps/web                 React frontend and iframe bridge
 apps/worker              HTTP API, WebSockets, and room Durable Objects
 apps/rps-demo            Bundled Rock-Paper-Scissors example
+bin/playweft.mjs         Standalone backend command
+server                   Self-hosted entry and runtime configuration
 packages/game-protocol   Shared protocol definitions
 packages/runtime-core    Runtime interface
 packages/runtime-lua     Lua runtime implementation
@@ -131,6 +137,7 @@ performed. Never commit deployment secrets or local configuration.
 | [Site configuration](docs/site-configuration.md) | Recommendations, banners, share images, and URL aliases |
 | [Game URLs](docs/game-urls.md) | Launch modes, sharing, and browser history |
 | [Deployment](docs/deployment.md) | Cloudflare deployment, authentication, and room codes |
+| [Self-hosting](docs/self-hosting.md) | Standalone backend, npx, persistence, and reverse proxies |
 | [Local development](docs/development.md) | Development servers, example walkthrough, and verification |
 | [Controller navigation](docs/controller-navigation.md) | Platform gamepad controls and current limitations |
 | [Architecture](docs/architecture.md) | Repository layout, trust boundary, modules, and room cleanup |

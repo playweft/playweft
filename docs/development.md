@@ -54,8 +54,8 @@ state, the room creator, and opaque room-scoped player membership.
 
 ## Verification
 
-`npm run check` runs frontend and Worker type checks, all tests, and the frontend
-build, once each. The steps can also be run independently:
+`npm run check` runs frontend and Worker type checks, the standalone backend
+build and all tests, then the frontend build. The steps can also be run independently:
 
 ```sh
 npm run typecheck
@@ -63,8 +63,12 @@ npm test
 npm run build:web
 ```
 
-Test files matching `tests/*.test.mjs` are discovered automatically. To run a
-single file, use `node --test tests/room-session.test.mjs`.
+Test files matching `tests/*.test.mjs` are discovered automatically. `npm test`
+builds the backend before testing it. The self-hosting tests start real workerd
+processes and check sessions, durable room state, WebSockets, Lua and restart recovery
+without an external game server. To run a single file, use
+`node --test tests/room-session.test.mjs`; run `npm run build:server` first when
+running `tests/self-hosting.test.mjs` directly.
 `build:web` only builds; `deploy:platform` runs type checks before building and
 deploying. For a complete check including a dry-run deployment:
 

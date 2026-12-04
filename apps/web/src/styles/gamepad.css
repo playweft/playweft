@@ -74,7 +74,7 @@ dialog:has(> .gamepad-help[data-visible="true"]) {
   height: calc(100dvh - 60px - var(--gamepad-help-height));
 }
 
-dialog:has(> .gamepad-help[data-visible="true"]) :is(.dialog, .game-info-panel) {
+dialog:has(> .gamepad-help[data-visible="true"]) .dialog {
   max-height: calc(100dvh - 40px - var(--gamepad-help-height));
   overflow-y: auto;
 }

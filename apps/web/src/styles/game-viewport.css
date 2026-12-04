@@ -53,7 +53,7 @@
 
   .game-info-layer-landscape-compatibility .game-info-panel {
     width: min(420px, 100%);
-    max-height: calc(100% - 40px);
+    max-height: 100%;
     border: 0;
     border-radius: 18px;
     animation: game-info-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;

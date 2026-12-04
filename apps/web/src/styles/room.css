@@ -1082,6 +1082,7 @@ main.room-host {
   z-index: 40;
   inset: 0;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   width: 100%;
   max-width: none;
   height: 100%;
@@ -1092,6 +1093,8 @@ main.room-host {
   border: 0;
   background: transparent;
   color: inherit;
+  overflow: clip;
+  overscroll-behavior: none;
 }
 
 .game-info-layer:not([open]) {
@@ -1100,6 +1103,8 @@ main.room-host {
 
 .game-info-layer::backdrop {
   background: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .game-info-backdrop {
@@ -1119,7 +1124,11 @@ main.room-host {
 .game-info-panel {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   width: min(420px, 100%);
+  min-height: 0;
+  max-height: 100%;
   overflow: hidden;
   border-radius: 18px;
   background: var(--surface-muted);
@@ -1137,8 +1146,15 @@ main.room-host {
   align-items: center;
   justify-content: space-between;
   height: 58px;
+  flex-shrink: 0;
   padding: 0 12px 0 20px;
   background: var(--surface);
+}
+
+.game-info-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .game-info-header h2 {
@@ -1461,7 +1477,7 @@ main.room-host {
 
   .game-info-panel {
     width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(100% - 24px);
     border-right: 0;
     border-bottom: 0;
     border-left: 0;

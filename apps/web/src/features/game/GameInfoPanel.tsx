@@ -204,152 +204,163 @@ export default function GameInfoPanel({
             </button>
           </div>
         </header>
-        <div className="game-info-content">
-          <GameIcon src={icon} className="game-info-icon" />
-          <div className="game-info-copy">
-            <h3>{name}</h3>
-            <button
-              className="game-info-url"
-              type="button"
-              aria-expanded={urlTooltipVisible}
-              aria-describedby="game-info-url-tooltip"
-              onBlur={() => setUrlTooltipVisible(false)}
-              onClick={() => setUrlTooltipVisible((visible) => !visible)}
-            >
-              <span className="game-info-url-text">{gameSourceHost}</span>
-              <span
-                id="game-info-url-tooltip"
-                className="game-info-url-tooltip"
-                role="tooltip"
+        <div className="game-info-body">
+          <div className="game-info-content">
+            <GameIcon src={icon} className="game-info-icon" />
+            <div className="game-info-copy">
+              <h3>{name}</h3>
+              <button
+                className="game-info-url"
+                type="button"
+                aria-expanded={urlTooltipVisible}
+                aria-describedby="game-info-url-tooltip"
+                onBlur={() => setUrlTooltipVisible(false)}
+                onClick={() => setUrlTooltipVisible((visible) => !visible)}
               >
-                <span className="game-info-url-tooltip-label">
-                  {t("gameSource")}
+                <span className="game-info-url-text">{gameSourceHost}</span>
+                <span
+                  id="game-info-url-tooltip"
+                  className="game-info-url-tooltip"
+                  role="tooltip"
+                >
+                  <span className="game-info-url-tooltip-label">
+                    {t("gameSource")}
+                  </span>
+                  <span className="game-info-url-tooltip-value">
+                    {gameSourceUrl}
+                  </span>
                 </span>
-                <span className="game-info-url-tooltip-value">
-                  {gameSourceUrl}
-                </span>
-              </span>
-            </button>
-          </div>
-        </div>
-        {description && <p className="game-info-description">{description}</p>}
-        {(manifestUrl ||
-          onEnterFullscreen ||
-          onEnableLandscapeCompatibility ||
-          onRefresh ||
-          onShowPlatformLobby ||
-          onShowHelp ||
-          onToggleFavorite) && (
-          <>
-            <hr className="game-info-quick-actions-divider" />
-            <div className="game-info-quick-actions">
-              {onShowPlatformLobby && (
-                <button type="button" onClick={() => close(onShowPlatformLobby)}>
-                  <span className="game-info-quick-action-icon"><DoorOpen aria-hidden="true" /></span>
-                  <span className="game-info-quick-action-label">{t("platformLobby")}</span>
-                </button>
-              )}
-              {onToggleFavorite && (
-                <button
-                  type="button"
-                  aria-pressed={isFavorite}
-                  onClick={onToggleFavorite}
-                >
-                  <span className="game-info-quick-action-icon">
-                    <Star
-                      aria-hidden="true"
-                      fill={isFavorite ? "currentColor" : "none"}
-                    />
-                  </span>
-                  <span className="game-info-quick-action-label">
-                    {t(isFavorite ? "unfavorite" : "favorite")}
-                  </span>
-                </button>
-              )}
-              {canShareGameLink && (
-                <button type="button" onClick={() => void shareGameLink()}>
-                  <span className="game-info-quick-action-icon">
-                    <Share aria-hidden="true" />
-                  </span>
-                  <span className="game-info-quick-action-label">
-                    {t("shareGame")}
-                  </span>
-                </button>
-              )}
-              {manifestUrl && (
-                <button type="button" onClick={() => void copyGameLink()}>
-                  <span
-                    className={`game-info-quick-action-icon ${gameLinkCopied ? "game-info-quick-action-icon-success" : ""}`}
-                  >
-                    {gameLinkCopied ? (
-                      <Check aria-hidden="true" />
-                    ) : (
-                      <Link2 aria-hidden="true" />
-                    )}
-                  </span>
-                  <span
-                    className="game-info-quick-action-label"
-                    aria-live="polite"
-                  >
-                    {t(gameLinkCopied ? "gameLinkCopied" : "copyGameLink")}
-                  </span>
-                </button>
-              )}
-              {onShowHelp && (
-                <button type="button" onClick={() => close(onShowHelp)}>
-                  <span className="game-info-quick-action-icon">
-                    <CircleHelp aria-hidden="true" />
-                  </span>
-                  <span className="game-info-quick-action-label">
-                    {t("help")}
-                  </span>
-                </button>
-              )}
-              {onEnterFullscreen && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onEnterFullscreen();
-                    close();
-                  }}
-                >
-                  <span className="game-info-quick-action-icon">
-                    <Maximize2 aria-hidden="true" />
-                  </span>
-                  <span className="game-info-quick-action-label">
-                    {t("fullscreen")}
-                  </span>
-                </button>
-              )}
-              {onEnableLandscapeCompatibility && (
-                <button
-                  type="button"
-                  onClick={() => close(onEnableLandscapeCompatibility)}
-                >
-                  <span className="game-info-quick-action-icon">
-                    <Smartphone
-                      className="landscape-mode-icon"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span className="game-info-quick-action-label">
-                    {t("landscapeMode")}
-                  </span>
-                </button>
-              )}
-              {onRefresh && (
-                <button type="button" onClick={() => close(onRefresh)}>
-                  <span className="game-info-quick-action-icon">
-                    <RefreshCw aria-hidden="true" />
-                  </span>
-                  <span className="game-info-quick-action-label">
-                    {t("refresh")}
-                  </span>
-                </button>
-              )}
+              </button>
             </div>
-          </>
-        )}
+          </div>
+          {description && (
+            <p className="game-info-description">{description}</p>
+          )}
+          {(manifestUrl ||
+            onEnterFullscreen ||
+            onEnableLandscapeCompatibility ||
+            onRefresh ||
+            onShowPlatformLobby ||
+            onShowHelp ||
+            onToggleFavorite) && (
+            <>
+              <hr className="game-info-quick-actions-divider" />
+              <div className="game-info-quick-actions">
+                {onShowPlatformLobby && (
+                  <button
+                    type="button"
+                    onClick={() => close(onShowPlatformLobby)}
+                  >
+                    <span className="game-info-quick-action-icon">
+                      <DoorOpen aria-hidden="true" />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("platformLobby")}
+                    </span>
+                  </button>
+                )}
+                {onToggleFavorite && (
+                  <button
+                    type="button"
+                    aria-pressed={isFavorite}
+                    onClick={onToggleFavorite}
+                  >
+                    <span className="game-info-quick-action-icon">
+                      <Star
+                        aria-hidden="true"
+                        fill={isFavorite ? "currentColor" : "none"}
+                      />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t(isFavorite ? "unfavorite" : "favorite")}
+                    </span>
+                  </button>
+                )}
+                {canShareGameLink && (
+                  <button type="button" onClick={() => void shareGameLink()}>
+                    <span className="game-info-quick-action-icon">
+                      <Share aria-hidden="true" />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("shareGame")}
+                    </span>
+                  </button>
+                )}
+                {manifestUrl && (
+                  <button type="button" onClick={() => void copyGameLink()}>
+                    <span
+                      className={`game-info-quick-action-icon ${gameLinkCopied ? "game-info-quick-action-icon-success" : ""}`}
+                    >
+                      {gameLinkCopied ? (
+                        <Check aria-hidden="true" />
+                      ) : (
+                        <Link2 aria-hidden="true" />
+                      )}
+                    </span>
+                    <span
+                      className="game-info-quick-action-label"
+                      aria-live="polite"
+                    >
+                      {t(gameLinkCopied ? "gameLinkCopied" : "copyGameLink")}
+                    </span>
+                  </button>
+                )}
+                {onShowHelp && (
+                  <button type="button" onClick={() => close(onShowHelp)}>
+                    <span className="game-info-quick-action-icon">
+                      <CircleHelp aria-hidden="true" />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("help")}
+                    </span>
+                  </button>
+                )}
+                {onEnterFullscreen && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onEnterFullscreen();
+                      close();
+                    }}
+                  >
+                    <span className="game-info-quick-action-icon">
+                      <Maximize2 aria-hidden="true" />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("fullscreen")}
+                    </span>
+                  </button>
+                )}
+                {onEnableLandscapeCompatibility && (
+                  <button
+                    type="button"
+                    onClick={() => close(onEnableLandscapeCompatibility)}
+                  >
+                    <span className="game-info-quick-action-icon">
+                      <Smartphone
+                        className="landscape-mode-icon"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("landscapeMode")}
+                    </span>
+                  </button>
+                )}
+                {onRefresh && (
+                  <button type="button" onClick={() => close(onRefresh)}>
+                    <span className="game-info-quick-action-icon">
+                      <RefreshCw aria-hidden="true" />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("refresh")}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </section>
     </dialog>
   );

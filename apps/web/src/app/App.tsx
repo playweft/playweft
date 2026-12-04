@@ -73,6 +73,7 @@ export default function App() {
   const externalCollectionUrl = collectionFromLocation(location);
   const externalGameUrl = gameUrlFromExternalLaunch(location);
   const externalGameMode = gameModeFromExternalLaunch(location);
+  const roomId = /^\/r\/([a-zA-Z0-9_-]{1,128})$/.exec(path)?.[1];
   // soloGame caches a discovered Manifest; the URL decides which view is active.
   const activeSoloGame =
     soloGame &&
@@ -82,6 +83,31 @@ export default function App() {
       : undefined;
   const visibleSoloGame = soloClosing ? soloGame : activeSoloGame;
   soloGameRef.current = activeSoloGame;
+  const showRoom = Boolean(roomId && !visibleSoloGame);
+  const homeVisible = !showRoom && !visibleSoloGame;
+  const homeLocation = !roomId && !externalGameUrl && !visibleSoloGame;
+  // Retain a shown library for this page session; cold game links skip it.
+  const [hasShownHome, setHasShownHome] = useState(homeLocation);
+  const showGameShelves = hasShownHome || homeLocation;
+  const homeVisibleRef = useRef(homeVisible);
+  homeVisibleRef.current = homeVisible;
+  const homeScroll = useRef({ left: 0, top: 0 });
+  const captureHomeScroll = useCallback(() => {
+    if (homeVisibleRef.current) {
+      homeScroll.current = { left: window.scrollX, top: window.scrollY };
+    }
+  }, []);
+
+  useEffect(() => {
+    if (homeLocation) setHasShownHome(true);
+  }, [homeLocation]);
+
+  useEffect(() => {
+    // Restore after a departing game's viewport effects have released their scroll lock.
+    if (showRoom) window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    else if (homeVisible && showGameShelves)
+      window.scrollTo({ ...homeScroll.current, behavior: "instant" });
+  }, [homeVisible, showRoom, showGameShelves]);
 
   const retireSoloGame = useCallback((onComplete?: () => void) => {
     window.clearTimeout(soloExitTimer.current);
@@ -101,6 +127,7 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      captureHomeScroll();
       window.clearTimeout(soloExitTimer.current);
       soloExitTimer.current = undefined;
       setSoloClosing(false);
@@ -122,7 +149,7 @@ export default function App() {
       window.removeEventListener("popstate", onPopState);
       window.clearTimeout(soloExitTimer.current);
     };
-  }, [retireSoloGame]);
+  }, [retireSoloGame, captureHomeScroll]);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,6 +202,7 @@ export default function App() {
       replace = false,
       state: Record<string, unknown> = {},
     ) => {
+      captureHomeScroll();
       entryGeneration.current += 1;
       handledExternalGameUrl.current = undefined;
       setEntryStatus(undefined);
@@ -185,7 +213,7 @@ export default function App() {
       else window.history.pushState(state, "", nextPath);
       setLocation(readAppLocation());
     },
-    [],
+    [captureHomeScroll],
   );
   const changeEmbeddedRoom = useCallback(
     (roomId?: string) => {
@@ -244,7 +272,6 @@ export default function App() {
     setNickname(savedNickname);
     setNicknameRoomId(undefined);
   }, []);
-  const roomId = /^\/r\/([a-zA-Z0-9_-]{1,128})$/.exec(path)?.[1];
 
   // A phase is reported only after membership is confirmed, in either lobby UI.
   const onInviteRoomPhase = useCallback(
@@ -267,7 +294,11 @@ export default function App() {
       key={`nickname:${nicknameRoomId}`}
       nickname={nickname}
       onComplete={(value) => {
-        if (identityRef.current?.hasNickname || entryGeneration.current !== nicknameEntryGeneration || readAppLocation() !== location)
+        if (
+          identityRef.current?.hasNickname ||
+          entryGeneration.current !== nicknameEntryGeneration ||
+          readAppLocation() !== location
+        )
           return;
         changeNickname(value);
       }}
@@ -304,9 +335,35 @@ export default function App() {
     !visibleSoloGame &&
     !overlayStatus;
 
-  if (roomId && !visibleSoloGame) {
-    return (
-      <>
+  return (
+    <>
+      <div
+        hidden={showRoom}
+        aria-hidden={!homeVisible ? true : undefined}
+        inert={!homeVisible ? true : undefined}
+      >
+        <Home
+          location={location}
+          active={homeVisible}
+          externalGameUrl={visibleSoloGame ? undefined : externalGameUrl}
+          externalGameMode={externalGameMode}
+          externalCollectionUrl={externalCollectionUrl}
+          suppressGameShelves={!showGameShelves}
+          platformSession={platformSession}
+          nickname={nickname}
+          waitForIdentity={waitForIdentity}
+          onNavigate={navigate}
+          onBeginEntry={beginEntry}
+          onEntryStatus={setEntryStatus}
+          onPlaySolo={openSoloGame}
+          onGamesAdded={(count) =>
+            setNotice((current) => ({ count, key: (current?.key ?? 0) + 1 }))
+          }
+          onClaimExternalGameUrl={claimExternalGameUrl}
+          onNicknameChange={changeNickname}
+        />
+      </div>
+      {showRoom && roomId && (
         <RoomHost
           key={roomId}
           identityReady={identityReady}
@@ -328,35 +385,7 @@ export default function App() {
           onNicknameChange={changeNickname}
           onInviteRoomPhase={onInviteRoomPhase}
         />
-        {nicknamePrompt}
-      </>
-    );
-  }
-
-  return (
-    <>
-      <div
-        aria-hidden={visibleSoloGame ? true : undefined}
-        inert={visibleSoloGame ? true : undefined}
-      >
-        <Home
-          key={location}
-          externalGameUrl={visibleSoloGame ? undefined : externalGameUrl}
-          externalGameMode={externalGameMode}
-          externalCollectionUrl={externalCollectionUrl}
-          suppressGameShelves={Boolean(externalGameUrl || visibleSoloGame)}
-          platformSession={platformSession}
-          nickname={nickname}
-          waitForIdentity={waitForIdentity}
-          onNavigate={navigate}
-          onBeginEntry={beginEntry}
-          onEntryStatus={setEntryStatus}
-          onPlaySolo={openSoloGame}
-          onGamesAdded={(count) => setNotice((current) => ({ count, key: (current?.key ?? 0) + 1 }))}
-          onClaimExternalGameUrl={claimExternalGameUrl}
-          onNicknameChange={changeNickname}
-        />
-      </div>
+      )}
       {visibleSoloGame && (
         <SoloHost
           closing={soloClosing}
@@ -381,7 +410,10 @@ export default function App() {
       {notice && (
         <Toast
           key={notice.key}
-          message={t("gamesAdded", { count: notice.count, suffix: notice.count === 1 ? "" : "s" })}
+          message={t("gamesAdded", {
+            count: notice.count,
+            suffix: notice.count === 1 ? "" : "s",
+          })}
           onDismiss={dismissNotice}
         />
       )}

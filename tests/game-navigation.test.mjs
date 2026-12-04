@@ -137,8 +137,13 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
     homeModule,
     tree,
     homeTree;
+  let homeMounts = 0;
+  const libraryEnablement = [];
   const window = {
     location: new URL(history[cursor]),
+    scrollX: 0,
+    scrollY: 0,
+    scrollTo({ left = 0, top = 0 }) { this.scrollX = left; this.scrollY = top; },
     history: {
       get state() {
         return states[cursor];
@@ -190,7 +195,7 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
         value.trim().toUpperCase() === "FZCC" ? "FZCC" : undefined,
     },
     "@/features/library/recent-games": {
-      readRecentGames: () => [],
+      readRecentGames: overrides.readRecentGames ?? (() => []),
       persistRecentGames: () => [],
       saveRecentGame() {},
     },
@@ -246,6 +251,7 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
     window,
   ).default;
   function createHome() {
+    homeMounts++;
     homeRenderer?.dispose();
     homeRenderer = renderer();
     homeModule = load(
@@ -254,7 +260,10 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
         ...common,
         react: homeRenderer.react,
         "@/features/library/use-game-library": {
-          useGameLibrary: () => ({ games: [selectedGame], loading: false }),
+          useGameLibrary: (enabled) => {
+            if (libraryEnablement.at(-1) !== enabled) libraryEnablement.push(enabled);
+            return { games: [selectedGame], loading: false };
+          },
         },
         "@/features/library/favorite-games": { readFavoriteGames: () => [] },
         "@/features/library/library-game": {
@@ -274,6 +283,8 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
     history,
     profiles,
     profileWrites,
+    libraryEnablement,
+    get homeMounts() { return homeMounts; },
     get tree() {
       return tree;
     },
@@ -284,7 +295,7 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
       for (let i = 0; i < 12; i++) {
         tree = appRenderer.render(App);
         const home = find(tree, "Home");
-        if (home && home.key !== homeKey) {
+        if (home && (!homeRenderer || home.key !== homeKey)) {
           homeKey = home.key;
           createHome();
         }
@@ -1294,4 +1305,134 @@ test("pasted collection links preserve the current platform origin and navigate 
   assert.equal(find(f.home,'GameLibrary').props.externalUrl,'https://catalog.example/games.json');
   assert.equal(f.window.location.search,path.slice(1));assert.equal(f.history.length,3);
   f.dispose();
+});
+
+test('opening and cancelling a mode choice preserves the already mounted homepage', async () => {
+  const f = fixture();
+  await f.settle();
+  find(f.home, 'MobileSearch').props.onChange('keep this search');
+  await f.settle();
+  f.window.scrollY = 480;
+  find(f.home, 'GameLibrary').props.onSelect(game);
+  await f.settle();
+  assert.ok(find(f.home, 'LaunchChoiceDialog'));
+  assert.equal(find(f.tree, 'Home').props.suppressGameShelves, false);
+  assert.equal(f.window.scrollY, 480);
+  assert.equal(f.homeMounts, 1);
+  assert.deepEqual(f.libraryEnablement, [true]);
+  find(f.home, 'LaunchChoiceDialog').props.onClose();
+  await f.settle();
+  assert.equal(find(f.home, 'LaunchChoiceDialog'), undefined);
+  assert.equal(find(f.home, 'MobileSearch').props.value, 'keep this search');
+  assert.equal(f.window.scrollY, 480);
+  assert.equal(f.homeMounts, 1);
+  f.dispose();
+});
+
+test('cold game links skip shelves until home is visited, and a refresh starts cold again', async () => {
+  const url = '/?game=game.example/demo/';
+  const f = fixture(url);
+  await f.settle();
+  assert.equal(find(f.tree, 'Home').props.suppressGameShelves, true);
+  assert.deepEqual(f.libraryEnablement, [false]);
+  find(f.home, 'LaunchChoiceDialog').props.onClose();
+  await f.settle();
+  find(f.home, 'GameLibrary').props.onSelect(game);
+  await f.settle();
+  assert.equal(find(f.tree, 'Home').props.suppressGameShelves, false);
+  assert.equal(f.homeMounts, 1);
+  assert.deepEqual(f.libraryEnablement, [false, true]);
+  const refreshed = fixture(url);
+  await refreshed.settle();
+  assert.equal(find(refreshed.tree, 'Home').props.suppressGameShelves, true);
+  assert.deepEqual(refreshed.libraryEnablement, [false]);
+  f.dispose(); refreshed.dispose();
+});
+
+test('Back and Forward open and dismiss the choice without remounting the library', async () => {
+  const f = fixture();
+  await f.settle();
+  find(f.home, 'GameLibrary').props.onSelect(game);
+  await f.settle();
+  await f.back();
+  assert.equal(find(f.home, 'LaunchChoiceDialog'), undefined);
+  await f.forward();
+  assert.ok(find(f.home, 'LaunchChoiceDialog'));
+  assert.equal(find(f.tree, 'Home').props.suppressGameShelves, false);
+  assert.equal(f.homeMounts, 1);
+  assert.deepEqual(f.libraryEnablement, [true]);
+  f.dispose();
+});
+
+test('solo and room exits retain the homepage instance and restore its scroll position', async () => {
+  for (const action of ['onPlaySolo', 'onCreateRoom']) {
+    const f = fixture();
+    await f.settle();
+    f.window.scrollY = 480;
+    find(f.home, 'GameLibrary').props.onSelect(game);
+    await f.settle();
+    find(f.home, 'LaunchChoiceDialog').props[action]();
+    await f.settle();
+    assert.equal(find(f.tree, 'Home').props.active, false);
+    assert.equal(find(f.tree, 'Home').props.suppressGameShelves, false);
+    f.window.scrollY = 0;
+    find(f.tree, action === 'onPlaySolo' ? 'SoloHost' : 'RoomHost').props.onBack();
+    await f.settle();
+    assert.equal(f.window.scrollY, 480);
+    assert.equal(f.homeMounts, 1);
+    assert.equal(find(f.tree, 'Home').props.active, true);
+    assert.deepEqual(f.libraryEnablement, [true]);
+    f.dispose();
+  }
+});
+
+test('returning from a room refreshes history without reloading the game library', async () => {
+  let recent = [];
+  const f = fixture('/', game, { readRecentGames: () => recent });
+  await f.settle();
+  find(f.tree, 'Home').props.onNavigate('/r/FZCC');
+  await f.settle();
+  recent = [game];
+  find(f.tree, 'RoomHost').props.onBack();
+  await f.settle();
+  assert.equal(find(f.home, 'GameShelf').props.kind, 'recent');
+  assert.equal(find(f.home, 'GameShelf').props.games[0], game);
+  assert.equal(f.homeMounts, 1);
+  assert.deepEqual(f.libraryEnablement, [true]);
+  f.dispose();
+});
+
+test('retained account dialogs close on navigation or when home becomes inactive', () => {
+  for (const next of [{ navigationKey: '/?game=demo' }, { active: false }]) {
+    const r = renderer();
+    const window = { location: new URL('https://platform.example/'), history: {} };
+    const Profile = load('features/account/PlayerProfileMenu.tsx', {
+      react: r.react, 'react/jsx-runtime': { jsx, jsxs: jsx },
+      '@/app/i18n': { useI18n: () => ({ t: key => key }) },
+    }, window).default;
+    const props = { nickname: 'Player', navigationKey: '/', active: true, onNicknameChange() {} };
+    let tree = r.render(Profile, props);
+    const content = find(tree, 'AnchoredMenu').props.children(after => after?.());
+    find(content, 'button').props.onClick();
+    tree = r.render(Profile, props);
+    assert.ok(find(tree, 'SettingsDialog'));
+    r.render(Profile, { ...props, ...next });
+    tree = r.render(Profile, { ...props, ...next });
+    assert.equal(find(tree, 'SettingsDialog'), undefined);
+    r.dispose();
+  }
+});
+
+test('a hidden cold-room homepage does not open or consume a settings deep link', () => {
+  const r = renderer(); let rewrites = 0;
+  const window = { location: new URL('https://platform.example/r/FZCC?settings=1'), history: { replaceState() { rewrites++; } } };
+  const Profile = load('features/account/PlayerProfileMenu.tsx', {
+    react: r.react, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@/app/i18n': { useI18n: () => ({ t: key => key }) },
+  }, window).default;
+  const tree = r.render(Profile, { nickname: 'Player', active: false, onNicknameChange() {} });
+  assert.equal(find(tree, 'SettingsDialog'), undefined);
+  assert.equal(rewrites, 0);
+  assert.equal(find(tree, 'AnchoredMenu').props.disabled, true);
+  r.dispose();
 });

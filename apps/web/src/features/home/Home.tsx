@@ -1,7 +1,7 @@
 import SiteBanners from "./SiteBanners";
 import MobileSearch, { type SearchDialogHandle } from "./MobileSearch";
 import { Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createGuestSession, type PlatformSessionStatus } from "@/platform/platform-api";
 import { useGameLibrary } from "@/features/library/use-game-library";
 import GameLibrary from "@/features/library/GameLibrary";
@@ -44,6 +44,8 @@ import {
 } from "@/features/library/recent-games";
 
 interface HomeProps {
+  location: string;
+  active: boolean;
   platformSession?: PlatformSessionStatus;
   externalGameUrl?: string;
   externalGameMode?: string;
@@ -67,6 +69,8 @@ interface LaunchFromValueOptions {
 }
 
 export default function Home({
+  location,
+  active,
   platformSession,
   externalGameUrl,
   externalGameMode,
@@ -134,8 +138,7 @@ export default function Home({
     () => new Set(favoriteGames.map((game) => game.manifestId)),
     [favoriteGames],
   );
-  const rememberGame = (game: RecentGame) => {
-    saveRecentGame(game);
+  const refreshHistory = useCallback(() => {
     const nextRecentGames = readRecentGames();
     setRecentGames(nextRecentGames);
     setRenderedRecentGames(nextRecentGames);
@@ -144,6 +147,13 @@ export default function Home({
     setFavoriteGames(nextFavoriteGames);
     setRenderedFavoriteGames(nextFavoriteGames);
     setFavoriteGamePhases({});
+  }, []);
+  useEffect(() => {
+    if (active) refreshHistory();
+  }, [active, refreshHistory]);
+  const rememberGame = (game: RecentGame) => {
+    saveRecentGame(game);
+    refreshHistory();
   };
 
   const playSolo = (game: RecentGame) => {
@@ -262,6 +272,15 @@ export default function Home({
   };
 
   useEffect(() => {
+    // Route changes reset launch UI without remounting the background library.
+    searchDialog.current?.close();
+    setLaunchChoice(undefined);
+    setLaunchChoiceRoomCode("");
+    setUnsupportedGame(undefined);
+    setError(undefined);
+    setGameMenu(undefined);
+    setGameInfo(undefined);
+    setGameHelp(undefined);
     if (
       !externalGameUrl ||
       !onClaimExternalGameUrl(`${externalGameMode ?? "choose"}:${externalGameUrl}`)
@@ -271,7 +290,7 @@ export default function Home({
       mode: externalGameMode,
       populateInputOnFailure: true,
     });
-  }, [externalGameUrl, externalGameMode, onClaimExternalGameUrl]);
+  }, [location, externalGameUrl, externalGameMode, onClaimExternalGameUrl]);
 
   const openGameMenu = (
     game: ShelfGame,
@@ -413,6 +432,8 @@ export default function Home({
           )}
         </MobileSearch>
         <PlayerProfileMenu
+          active={active}
+          navigationKey={location}
           platformSession={platformSession}
           nickname={nickname}
           onNicknameChange={onNicknameChange}

@@ -25,6 +25,7 @@ interface AnchoredMenuProps {
   backdropClassName?: string;
   disabled?: boolean;
   openOnHover?: boolean;
+  resetKey?: string;
   trigger(props: AnchoredMenuTriggerProps): ReactNode;
 }
 
@@ -35,6 +36,7 @@ export default function AnchoredMenu({
   backdropClassName,
   disabled = false,
   openOnHover = false,
+  resetKey,
   trigger,
 }: AnchoredMenuProps) {
   const anchor = useRef<HTMLButtonElement>(null);
@@ -120,6 +122,11 @@ export default function AnchoredMenu({
   };
 
   useEffect(() => () => window.clearTimeout(hoverCloseTimer.current), []);
+
+  useEffect(() => {
+    cancelHoverClose();
+    menu.current?.close();
+  }, [resetKey]);
 
   useEffect(() => {
     if (disabled && open) menu.current?.close();

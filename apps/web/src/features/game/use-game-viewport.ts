@@ -394,7 +394,7 @@ export function useGameViewport(
       document.documentElement.classList.remove(GAME_RUNNING_CLASS);
       document.documentElement.style.removeProperty("--game-scroll-x");
       document.documentElement.style.removeProperty("--game-scroll-y");
-      window.scrollTo(scrollX, scrollY);
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
     };
   }, [active]);
 

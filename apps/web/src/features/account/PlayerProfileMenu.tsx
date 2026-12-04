@@ -1,5 +1,5 @@
 import { LogIn, LogOut, Pencil, Settings } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AnchoredMenu from "@/components/AnchoredMenu";
 import Dialog from "@/components/Dialog";
 import SettingsDialog from "@/features/account/SettingsDialog";
@@ -17,20 +17,37 @@ import {
 } from "@/features/account/player-profile";
 
 export default function PlayerProfileMenu({
+  active = true,
+  navigationKey,
   platformSession: session,
   nickname,
   onNicknameChange,
 }: {
+  active?: boolean;
+  navigationKey?: string;
   platformSession?: PlatformSessionStatus;
   nickname: string;
   onNicknameChange(value: string): void;
 }) {
   const { t } = useI18n();
   const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(openSettingsFromLocation);
+  const [settingsOpen, setSettingsOpen] = useState(
+    () => active && openSettingsFromLocation(),
+  );
   const [draftNickname, setDraftNickname] = useState(nickname);
+  const previousNavigationKey = useRef(navigationKey);
 
   useEffect(() => {
+    const changed = previousNavigationKey.current !== navigationKey;
+    previousNavigationKey.current = navigationKey;
+    if (!active || changed) {
+      setNicknameDialogOpen(false);
+      setSettingsOpen(false);
+    }
+  }, [navigationKey, active]);
+
+  useEffect(() => {
+    if (!active) return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("settings") !== "1") return;
     url.searchParams.delete("settings");
@@ -39,7 +56,7 @@ export default function PlayerProfileMenu({
       "",
       `${url.pathname}${url.search}${url.hash}`,
     );
-  }, []);
+  }, [active]);
 
   const editNickname = () => {
     setDraftNickname(nickname || session?.name || "");
@@ -63,10 +80,11 @@ export default function PlayerProfileMenu({
   return (
     <div className="player-profile">
       <AnchoredMenu
+        resetKey={navigationKey}
         ariaLabel={t("accountMenu")}
         backdropClassName="profile-menu-backdrop"
         className="profile-menu"
-        disabled={nicknameDialogOpen || settingsOpen}
+        disabled={!active || nicknameDialogOpen || settingsOpen}
         openOnHover
         trigger={({
           anchorRef,

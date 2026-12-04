@@ -28,7 +28,7 @@ import {
 } from "react";
 import { gameLaunchPath } from "@/features/game/game-launch-link";
 import type { DiscoveredGame } from "@/features/game/game-manifest";
-import { localizeGameName, useI18n } from "@/app/i18n";
+import GameTile from "./GameTile";
 import type { MenuPosition } from "@/components/Menu";
 
 export type ShelfGame = DiscoveredGame;
@@ -395,7 +395,6 @@ function ShelfGameCard({
   linkProps,
   slotProps,
 }: ShelfGameCardProps) {
-  const { locale } = useI18n();
   return (
     <div
       {...slotProps}
@@ -453,23 +452,7 @@ function ShelfGameCard({
           });
         }}
       >
-        <span className="shelf-art">
-          {game.icon ? (
-            <img
-              src={game.icon}
-              alt=""
-              draggable={false}
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <span>
-              {localizeGameName(game, locale).slice(0, 2).toUpperCase()}
-            </span>
-          )}
-        </span>
-        <span className="shelf-game-name">
-          {localizeGameName(game, locale)}
-        </span>
+        <GameTile game={game} />
       </a>
     </div>
   );

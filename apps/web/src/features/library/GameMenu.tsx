@@ -10,7 +10,6 @@ interface GameMenuProps {
   position?: MenuPosition;
   isFavorite: boolean;
   canDelete: boolean;
-  deleteLabel?: string;
   closeRequested?: boolean;
   onClose(): void;
   onShowInfo(): void;
@@ -29,7 +28,6 @@ const GameMenu = forwardRef<GameMenuHandle, GameMenuProps>(function GameMenu(
     position,
     isFavorite,
     canDelete,
-    deleteLabel,
     closeRequested = false,
     onClose,
     onShowInfo,
@@ -88,7 +86,7 @@ const GameMenu = forwardRef<GameMenuHandle, GameMenuProps>(function GameMenu(
           onClick={() => act(onDelete)}
         >
           <Trash2 aria-hidden="true" />
-          <span>{deleteLabel ?? t("delete")}</span>
+          <span>{t("delete")}</span>
         </button>
       )}
     </Menu>

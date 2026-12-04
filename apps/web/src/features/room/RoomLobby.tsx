@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Crown, Eye, MoreHorizontal, Share2, UserRound } from "lucide-react";
+import { Crown, Eye, MoreHorizontal, Share2 } from "lucide-react";
+import UserAvatar from "@/features/account/UserAvatar";
 import { useI18n } from "@/app/i18n";
 import Menu from "@/components/Menu";
+import GameIcon from "@/features/game/GameIcon";
 import RoomIdCopy from "./RoomIdCopy";
 import RoomSeats from "./RoomSeats";
 import type { RoomControls } from "./useRoomControls";
@@ -114,14 +116,7 @@ export default function RoomLobby({
         </div>
         <header className="room-hero">
           <div className="room-hero-heading">
-            {gameIconHref && (
-              <img
-                className="room-hero-icon"
-                src={gameIconHref}
-                alt=""
-                referrerPolicy="no-referrer"
-              />
-            )}
+            <GameIcon src={gameIconHref} className="room-hero-icon" />
             <h1>{gameName}</h1>
           </div>
         </header>
@@ -299,16 +294,7 @@ export default function RoomLobby({
                   {lobby?.spectators.map((spectator, index) => (
                     <li key={spectator.id}>
                       <span className="spectator-menu-avatar">
-                        {spectator.avatarUrl ? (
-                          <img
-                            src={spectator.avatarUrl}
-                            alt=""
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
-                          <UserRound aria-hidden="true" />
-                        )}
+                        <UserAvatar src={spectator.avatarUrl} loading="lazy" />
                       </span>
                       <span className="spectator-menu-name">
                         {spectator.name ||

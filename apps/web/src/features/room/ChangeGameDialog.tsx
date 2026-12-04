@@ -2,7 +2,8 @@ import { useState } from "react";
 import Dialog from "@/components/Dialog";
 import { useGameLibrary } from "@/features/library/use-game-library";
 import type { DiscoveredGame as RecentGame } from "@/features/game/game-manifest";
-import { localizeGameName, useI18n } from "@/app/i18n";
+import { useI18n } from "@/app/i18n";
+import GameTile from "@/features/library/GameTile";
 import { readRecentGames } from "@/features/library/recent-games";
 
 interface ChangeGameDialogProps {
@@ -63,7 +64,7 @@ export default function ChangeGameDialog({
         />
       )}
       <GameChoices
-        title={t("games")}
+        title={t("gameLibrary")}
         games={libraryGames}
         selectedUrl={url}
         onSelect={setUrl}
@@ -83,7 +84,6 @@ function GameChoices({
   selectedUrl: string;
   onSelect(url: string): void;
 }) {
-  const { locale } = useI18n();
   return (
     <section
       className="change-game-choices"
@@ -99,18 +99,7 @@ function GameChoices({
             aria-pressed={game.manifestUrl === selectedUrl}
             onClick={() => onSelect(game.manifestUrl)}
           >
-            <span className="shelf-art">
-              {game.icon ? (
-                <img src={game.icon} alt="" referrerPolicy="no-referrer" />
-              ) : (
-                <span>
-                  {localizeGameName(game, locale).slice(0, 2).toUpperCase()}
-                </span>
-              )}
-            </span>
-            <span className="shelf-game-name">
-              {localizeGameName(game, locale)}
-            </span>
+            <GameTile game={game} />
           </button>
         ))}
       </div>

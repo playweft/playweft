@@ -498,10 +498,6 @@
   width: min(600px, 100%);
 }
 
-.dialog-large .dialog-content {
-  padding: 0;
-}
-
 .game-help-frame {
   display: block;
   width: 100%;
@@ -799,6 +795,30 @@
   animation: dialog-out 0.16s ease-in both;
 }
 
+.toast {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(32px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 80%);
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: update-toast-in 0.18s ease-out both;
+}
+
+.toast-closing {
+  animation: update-toast-out 0.16s ease-in both;
+}
+
 .error-toast {
   position: fixed;
   z-index: 20;
@@ -827,15 +847,11 @@
 }
 
 .error-toast-icon {
-  display: grid;
   width: 24px;
   height: 24px;
-  place-items: center;
   border-radius: 50%;
   background: #f9dadd;
   color: #a83e4a;
-  font-size: 0.78rem;
-  font-weight: 850;
 }
 
 .error-toast button {
@@ -849,7 +865,6 @@
   border-radius: 7px;
   background: transparent;
   color: #7c6265;
-  font-size: 1.25rem;
   line-height: 1;
 }
 
@@ -1294,6 +1309,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dialog-backdrop,
   .dialog,
+  .toast,
   .error-toast,
   .update-toast,
   .game-info-backdrop,

@@ -8,6 +8,7 @@ import GameLibrary from "@/features/library/GameLibrary";
 import { uniqueGames } from "@/features/library/game-list";
 import { removeLibraryGame } from "@/features/library/game-library";
 import ErrorToast from "@/components/ErrorToast";
+import GameIcon from "@/features/game/GameIcon";
 import GameHelpDialog from "@/features/game/GameHelpDialog";
 import GameInfoPanel from "@/features/game/GameInfoPanel";
 import GameMenu from "@/features/library/GameMenu";
@@ -56,6 +57,7 @@ interface HomeProps {
   onEntryStatus(status: string | undefined): void;
   onNicknameChange(value: string): void;
   onPlaySolo(game: RecentGame): void;
+  onGamesAdded(count: number): void;
 }
 
 interface LaunchFromValueOptions {
@@ -78,6 +80,7 @@ export default function Home({
   onEntryStatus,
   onNicknameChange,
   onPlaySolo,
+  onGamesAdded,
 }: HomeProps) {
   const { locale, t } = useI18n();
   const [gameUrl, setGameUrl] = useState("");
@@ -398,9 +401,7 @@ export default function Home({
                       searchDialog.current?.close();
                       onNavigate(gameLaunchPath(game.manifestUrl));
                     }}>
-                      <span className="search-result-icon">
-                        {game.icon ? <img src={game.icon} alt="" draggable={false} /> : localizeGameName(game, locale).slice(0, 1)}
-                      </span>
+                      <GameIcon src={game.icon} className="search-result-icon" />
                       <span>{localizeGameName(game, locale)}</span>
                     </a>
                   </li>
@@ -469,6 +470,7 @@ export default function Home({
               state={gameLibrary}
               externalUrl={externalCollectionUrl}
               onDismissExternal={() => onNavigate("/", true)}
+              onGamesAdded={onGamesAdded}
               activeKind={gameMenu?.kind}
               activeGameId={gameMenu?.game.manifestId}
               onSelect={(game) => onNavigate(gameLaunchPath(game.manifestUrl))}
@@ -487,7 +489,6 @@ export default function Home({
           position={gameMenu.position}
           isFavorite={favoriteIds.has(gameMenu.game.manifestId)}
           canDelete={gameMenu.kind === "recent" || (gameMenu.kind === "library" && !gameLibrary.storageError)}
-          deleteLabel={gameMenu.kind === "library" ? t("removeGame") : undefined}
           closeRequested={gameMenuClosing}
           onClose={() => {
             setGameMenuClosing(false);

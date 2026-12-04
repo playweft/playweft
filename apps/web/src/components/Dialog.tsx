@@ -1,10 +1,13 @@
 import {
   useEffect,
   useId,
+  useCallback,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/app/i18n";
@@ -16,6 +19,7 @@ export interface DialogAction {
 }
 
 interface DialogProps {
+  ref?: Ref<DialogHandle>;
   title: string;
   children: ReactNode;
   onDismiss(): void;
@@ -27,7 +31,12 @@ interface DialogProps {
   fullscreen?: boolean;
 }
 
+export interface DialogHandle {
+  close(afterClose?: () => void): void;
+}
+
 export default function Dialog({
+  ref,
   title,
   children,
   onDismiss,
@@ -42,12 +51,16 @@ export default function Dialog({
   const titleId = useId();
   const [closing, setClosing] = useState(false);
   const afterClose = useRef<(() => void) | undefined>(undefined);
+  const closingRef = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const close = (after?: () => void) => {
+  const close = useCallback((after?: () => void) => {
+    if (closingRef.current) return;
+    closingRef.current = true;
     afterClose.current = after;
     setClosing(true);
-  };
+  }, []);
+  useImperativeHandle(ref, () => ({ close }), [close]);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -87,7 +100,10 @@ export default function Dialog({
         aria-label={t("closeDialog", { title })}
         onClick={() => close()}
       />
-      <section className={`dialog dialog-${size}${fullscreen ? " dialog-fullscreen" : ""}`}>
+      <section
+        inert={closing}
+        className={`dialog dialog-${size}${fullscreen ? " dialog-fullscreen" : ""}`}
+      >
         <header className="dialog-header">
           <h2 id={titleId}>{title}</h2>
           <button
@@ -103,7 +119,13 @@ export default function Dialog({
         </div>
         {footer ??
           (actions && (
-            <footer className={actionsLayout === "split" ? "dialog-split-actions" : "dialog-actions"}>
+            <footer
+              className={
+                actionsLayout === "split"
+                  ? "dialog-split-actions"
+                  : "dialog-actions"
+              }
+            >
               {actions.map((action) => (
                 <button
                   key={action.label}

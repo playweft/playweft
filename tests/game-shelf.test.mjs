@@ -21,7 +21,7 @@ function fixture(sortable=false) {
     react:{useId:()=>"test-shelf-title",useRef:value=>({current:value}),useState:value=>[value,()=>{}],useCallback:fn=>fn,
       useEffect:fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);},useLayoutEffect(){}},
     "@/features/game/game-launch-link":{gameLaunchPath:()=>"/g/demo/"},
-    "@/app/i18n":{useI18n:()=>({locale:"en"}),localizeGameName:game=>game.name},
+    "./GameTile":{__esModule:true,default:"GameTile"},
     "@dnd-kit/core":{DndContext:"DndContext",MouseSensor:{},TouchSensor:{},closestCenter(){},useSensor(){},useSensors(){}},
     "@dnd-kit/sortable":{SortableContext:"SortableContext",arrayMove(){},rectSortingStrategy:{},useSortable:()=>({attributes:{role:"button",tabIndex:0},listeners:{},setNodeRef(){},isDragging:false})},
     "@dnd-kit/utilities":{CSS:{Transform:{toString(){}}}},

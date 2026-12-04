@@ -895,12 +895,6 @@ main.room-host {
   box-shadow: var(--game-icon-shadow);
 }
 
-.solo-loading-icon-fallback {
-  background: #edf5eb;
-  color: #39743a;
-  font-size: 1.1rem;
-}
-
 .solo-game-surface {
   position: absolute;
   z-index: 1;
@@ -1199,21 +1193,14 @@ main.room-host {
 }
 
 .game-info-icon {
+  width: 64px;
+  height: 64px;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 16px;
   background: #f3f6f2;
   box-shadow: var(--game-icon-shadow);
-  color: #17221a;
-  font-size: 1rem;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-}
-
-.game-info-icon img {
-  border-radius: inherit;
-  object-fit: contain;
 }
 
 .game-info-copy {

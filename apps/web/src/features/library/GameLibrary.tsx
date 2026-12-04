@@ -8,6 +8,7 @@ export default function GameLibrary({
   state,
   externalUrl,
   onDismissExternal,
+  onGamesAdded,
   onSelect,
   onOpenMenu,
   activeKind,
@@ -16,6 +17,7 @@ export default function GameLibrary({
   state: ReturnType<typeof useGameLibrary>;
   externalUrl?: string;
   onDismissExternal(): void;
+  onGamesAdded(count: number): void;
   onSelect(game: ShelfGame): void;
   onOpenMenu(
     game: ShelfGame,
@@ -29,7 +31,7 @@ export default function GameLibrary({
   return (
     <section className="game-library" aria-labelledby="game-library-title">
       <div className="shelf-heading">
-        <h2 id="game-library-title">{t("games")}</h2>
+        <h2 id="game-library-title">{t("gameLibrary")}</h2>
       </div>
       {state.loading && (
         <p className="library-status" role="status">
@@ -52,7 +54,7 @@ export default function GameLibrary({
         <p className="library-status">{t("libraryEmpty")}</p>
       )}
       <GameShelf
-        title={t("games")}
+        title={t("gameLibrary")}
         showTitle={false}
         kind="library"
         games={state.games}
@@ -64,8 +66,8 @@ export default function GameLibrary({
         <CollectionImportDialog
           key={externalUrl}
           url={externalUrl}
-          library={state.library}
           onDismiss={onDismissExternal}
+          onAdded={onGamesAdded}
         />
       )}
     </section>

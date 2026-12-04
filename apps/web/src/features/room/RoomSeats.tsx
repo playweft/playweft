@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Armchair, Check, CircleUserRound, Crown, MoreHorizontal } from "lucide-react";
+import { Armchair, Check, Crown, MoreHorizontal } from "lucide-react";
+import UserAvatar from "@/features/account/UserAvatar";
 import { useI18n } from "@/app/i18n";
 import type { RoomControls } from "./useRoomControls";
 
@@ -86,15 +87,7 @@ export default function RoomSeats({ controls }: { controls: RoomControls }) {
                 className={`player-avatar avatar-${(seat - 1) % 4} ${isSelf ? "player-avatar-self" : ""}`}
                 title={isSelf ? t("you") : undefined}
               >
-                {player.avatarUrl ? (
-                  <img
-                    src={player.avatarUrl}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <CircleUserRound className="player-avatar-placeholder" aria-hidden="true" />
-                )}
+                <UserAvatar src={player.avatarUrl} fallbackClassName="player-avatar-placeholder" />
                 {!isHost && (
                   <span
                     className={`player-ready-marker ${player.ready ? "player-ready-marker-ready" : "player-ready-marker-pending"}`}

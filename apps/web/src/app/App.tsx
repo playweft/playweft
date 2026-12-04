@@ -12,6 +12,7 @@ import type { RoomPresence } from "@playweft/game-protocol";
 import RoomHost from "@/features/room/RoomHost";
 import SoloHost from "@/features/game/SoloHost";
 import UpdateToast from "@/components/UpdateToast";
+import Toast from "@/components/Toast";
 import {
   soloGameLaunchPath,
   isSoloGameLocation,
@@ -40,6 +41,8 @@ export default function App() {
   const pwaUpdate = usePwaUpdate();
   const [location, setLocation] = useState(readAppLocation);
   const [entryStatus, setEntryStatus] = useState<string>();
+  const [notice, setNotice] = useState<{ count: number; key: number }>();
+  const dismissNotice = useCallback(() => setNotice(undefined), []);
   const [soloGame, setSoloGame] = useState<RecentGame>();
   const [embeddedEntryRoomId, setEmbeddedEntryRoomId] = useState<string>();
   const [embeddedRoomId, setEmbeddedRoomId] = useState<string>();
@@ -349,6 +352,7 @@ export default function App() {
           onBeginEntry={beginEntry}
           onEntryStatus={setEntryStatus}
           onPlaySolo={openSoloGame}
+          onGamesAdded={(count) => setNotice((current) => ({ count, key: (current?.key ?? 0) + 1 }))}
           onClaimExternalGameUrl={claimExternalGameUrl}
           onNicknameChange={changeNickname}
         />
@@ -373,6 +377,13 @@ export default function App() {
       {nicknamePrompt}
       {overlayStatus && (
         <EntryOverlay status={overlayStatus} onCancel={cancelEntry} />
+      )}
+      {notice && (
+        <Toast
+          key={notice.key}
+          message={t("gamesAdded", { count: notice.count, suffix: notice.count === 1 ? "" : "s" })}
+          onDismiss={dismissNotice}
+        />
       )}
       {showUpdateToast && (
         <UpdateToast

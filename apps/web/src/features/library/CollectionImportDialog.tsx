@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import Dialog from "@/components/Dialog";
-import { localizeGameName, useI18n } from "@/app/i18n";
-import { addLibraryGames, type StoredLibrary } from "./game-library";
+import { useEffect, useRef, useState } from "react";
+import Dialog, { type DialogHandle } from "@/components/Dialog";
+import { useI18n } from "@/app/i18n";
+import { addLibraryGames, readLibrary } from "./game-library";
+import GameTile from "./GameTile";
 import {
   collectionUrl,
   loadGameSources,
@@ -11,20 +12,22 @@ import {
 /** A collection is an import document, never a persisted user-facing container. */
 export default function CollectionImportDialog({
   url: rawUrl,
-  library,
   onDismiss,
+  onAdded,
 }: {
   url: string;
-  library: StoredLibrary;
   onDismiss(): void;
+  onAdded(count: number): void;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const dialog = useRef<DialogHandle>(null);
+  const submitted = useRef(false);
+  const [closing, setClosing] = useState(false);
   const [games, setGames] = useState<GameListResult["games"]>([]);
   const [result, setResult] = useState<GameListResult>();
   const [loadError, setLoadError] = useState<string>();
   const [saveError, setSaveError] = useState<string>();
   const [revision, setRevision] = useState(0);
-  const [selection, setSelection] = useState<Record<string, boolean>>({});
   let url: string | undefined;
   try {
     url = collectionUrl(rawUrl);
@@ -36,7 +39,6 @@ export default function CollectionImportDialog({
     setGames([]);
     setLoadError(undefined);
     setSaveError(undefined);
-    setSelection({});
     if (!url) {
       setLoadError(t("collectionInvalidUrl"));
       return;
@@ -57,31 +59,27 @@ export default function CollectionImportDialog({
       });
     return () => controller.abort();
   }, [url, revision]);
-  const added = new Set(library.addedGames.map((game) => game.manifestId));
-  const candidates = games.filter((game) => !added.has(game.manifestId));
-  const selected = candidates.filter(
-    (game) => selection[game.manifestId] !== false,
-  );
   const loading = !result && !loadError;
   const failed = Boolean(
     loadError || (result?.failures.length && !games.length),
   );
-  const allAdded = !loading && games.length > 0 && !candidates.length;
   return (
     <Dialog
+      ref={dialog}
       title={t("addGames")}
+      size="large"
       onDismiss={onDismiss}
       footer={
         <footer className="dialog-split-actions">
-          <button type="button" onClick={onDismiss}>
+          <button type="button" onClick={() => dialog.current?.close()}>
             {t("cancel")}
           </button>
           <button
             type="submit"
             form="game-import-form"
-            disabled={failed || !selected.length}
+            disabled={loading || failed || !games.length || closing}
           >
-            {allAdded ? t("gamesAlreadyAdded") : t("addGames")}
+            {t("addGames")}
           </button>
         </footer>
       }
@@ -91,10 +89,14 @@ export default function CollectionImportDialog({
         className="game-import-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (failed || !selected.length) return;
+          if (loading || failed || !games.length || submitted.current) return;
           try {
-            addLibraryGames(selected);
-            onDismiss();
+            const previous = readLibrary();
+            const next = addLibraryGames(games);
+            const count = next.addedGames.length - previous.addedGames.length;
+            submitted.current = true;
+            setClosing(true);
+            dialog.current?.close(() => onAdded(count));
           } catch {
             setSaveError(t("librarySaveError"));
           }
@@ -107,15 +109,15 @@ export default function CollectionImportDialog({
             target="_blank"
             rel="noreferrer"
           >
-            {new URL(url).host}
+            {new URL(url).hostname}
           </a>
         )}
         <p role="status">
           {loading
             ? t("loadingGames")
             : t("gameCount", {
-                count: selected.length,
-                suffix: selected.length === 1 ? "" : "s",
+                count: games.length,
+                suffix: games.length === 1 ? "" : "s",
               })}
         </p>
         {loadError || saveError || result?.failures.length ? (
@@ -123,9 +125,11 @@ export default function CollectionImportDialog({
             <p>
               {loadError ??
                 saveError ??
-                t("collectionPartialFailure", {
-                  count: result!.failures.length,
-                })}
+                (failed
+                  ? t("collectionLoadError")
+                  : t("collectionPartialFailure", {
+                      count: result!.failures.length,
+                    }))}
             </p>
             {!saveError && (
               <button
@@ -139,38 +143,13 @@ export default function CollectionImportDialog({
           </div>
         ) : null}
         {!loading && !failed && !games.length && <p>{t("gameListEmpty")}</p>}
-        <ul className="game-import-preview">
+        <ul
+          className="shelf-row game-import-preview"
+          aria-label={t("gameLibrary")}
+        >
           {games.map((game) => (
-            <li key={game.manifestId}>
-              <label>
-                <input
-                  type="checkbox"
-                  name="import-game"
-                  disabled={added.has(game.manifestId)}
-                  checked={
-                    !added.has(game.manifestId) &&
-                    selection[game.manifestId] !== false
-                  }
-                  onChange={(event) =>
-                    setSelection((current) => ({
-                      ...current,
-                      [game.manifestId]: event.target.checked,
-                    }))
-                  }
-                />
-                {game.icon && (
-                  <img
-                    src={game.icon}
-                    alt=""
-                    draggable={false}
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                <span>{localizeGameName(game, locale)}</span>
-                {added.has(game.manifestId) && (
-                  <small>{t("gameAlreadyAdded")}</small>
-                )}
-              </label>
+            <li key={game.manifestId} className="shelf-game">
+              <GameTile game={game} />
             </li>
           ))}
         </ul>

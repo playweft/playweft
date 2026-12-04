@@ -225,7 +225,7 @@ export default function SettingsDialog({ onBack }: { onBack(): void }) {
               />
             </label>
           </section>
-          <section className="settings-card" aria-label={t("games")}><RestorePresetGamesButton /></section>
+          <section className="settings-card" aria-label={t("gameLibrary")}><RestorePresetGamesButton /></section>
           {cloudflareStatus?.enabled && (
             <section className="settings-card" aria-label="Cloudflare">
               {cloudflareStatus.connected ? (

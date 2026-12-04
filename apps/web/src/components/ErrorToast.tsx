@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CircleAlert, X } from "lucide-react";
 import { useI18n } from "@/app/i18n";
 
 interface ErrorToastProps {
@@ -24,9 +25,21 @@ export default function ErrorToast({ message, onDismiss }: ErrorToastProps) {
     return () => window.clearTimeout(timeout);
   }, [closing, onDismiss]);
 
-  return <div className={`error-toast ${closing ? "error-toast-closing" : ""}`} role="alert" aria-live="assertive">
-    <span className="error-toast-icon" aria-hidden="true">!</span>
-    <p>{message}</p>
-    <button type="button" onClick={() => setClosing(true)} aria-label={t("dismissError")}>×</button>
-  </div>;
+  return (
+    <div
+      className={`error-toast ${closing ? "error-toast-closing" : ""}`}
+      role="alert"
+      aria-live="assertive"
+    >
+      <CircleAlert className="error-toast-icon" aria-hidden="true" />
+      <p>{message}</p>
+      <button
+        type="button"
+        onClick={() => setClosing(true)}
+        aria-label={t("dismissError")}
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+  );
 }

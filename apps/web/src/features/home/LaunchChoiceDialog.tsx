@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import Dialog from "@/components/Dialog";
+import GameIcon from "@/features/game/GameIcon";
 import type { DiscoveredGame } from "@/features/game/game-manifest";
 import { localizeGameName, useI18n } from "@/app/i18n";
 import { roomIdFromInput } from "@/features/room/room-code";
@@ -39,13 +40,7 @@ export default function LaunchChoiceDialog({
     <Dialog title={t("playGame")} contentLayout="flush" onDismiss={onClose}>
       <div className="launch-choice">
         <div className="launch-choice-game">
-          <span className="shelf-art">
-            {game.icon ? (
-              <img src={game.icon} alt="" referrerPolicy="no-referrer" />
-            ) : (
-              <span>{gameName.slice(0, 2).toUpperCase()}</span>
-            )}
-          </span>
+          <GameIcon src={game.icon} className="shelf-art" />
           <strong>{gameName}</strong>
         </div>
         <hr className="launch-choice-divider" />

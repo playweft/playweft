@@ -254,7 +254,7 @@ function fixture(initial = "/", selectedGame = game, overrides = {}) {
         ...common,
         react: homeRenderer.react,
         "@/features/library/use-game-library": {
-          useGameLibrary: () => ({ library: { addedGames: [], hiddenGameIds: [] }, games: [selectedGame], loading: false }),
+          useGameLibrary: () => ({ games: [selectedGame], loading: false }),
         },
         "@/features/library/favorite-games": { readFavoriteGames: () => [] },
         "@/features/library/library-game": {
@@ -1068,8 +1068,17 @@ test("a remounted account menu immediately renders the supplied avatar without f
       anchorRef: { current: null },
       expanded: false,
     });
-    assert.equal(find(button, "img").props.src, platformSession.avatarUrl);
-    assert.equal(find(button, "img").props.draggable, false);
+    const avatar = find(button, "UserAvatar");
+    const avatarRenderer = renderer();
+    const Avatar = load("features/account/UserAvatar.tsx", {
+      react: avatarRenderer.react,
+      "react/jsx-runtime": { jsx, jsxs: jsx },
+    }, window).default;
+    const image = avatarRenderer.render(Avatar, avatar.props);
+    assert.equal(image.type, "img");
+    assert.equal(image.props.src, platformSession.avatarUrl);
+    assert.equal(image.props.draggable, false);
+    avatarRenderer.dispose();
     r.dispose();
   }
 });

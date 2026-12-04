@@ -92,7 +92,6 @@ export function useGameLibrary(enabled = true) {
     setRevision((value) => value + 1);
   }, [read]);
   return {
-    library,
     games: libraryGames(library, presetGames),
     loading,
     error: storageError ?? loadError,

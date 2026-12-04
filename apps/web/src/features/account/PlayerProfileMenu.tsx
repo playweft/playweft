@@ -1,8 +1,9 @@
-import { CircleUserRound, LogIn, LogOut, Pencil, Settings } from "lucide-react";
+import { LogIn, LogOut, Pencil, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import AnchoredMenu from "@/components/AnchoredMenu";
 import Dialog from "@/components/Dialog";
 import SettingsDialog from "@/features/account/SettingsDialog";
+import UserAvatar from "./UserAvatar";
 import { useI18n } from "@/app/i18n";
 import {
   logoutPlatformSession,
@@ -28,9 +29,6 @@ export default function PlayerProfileMenu({
   const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(openSettingsFromLocation);
   const [draftNickname, setDraftNickname] = useState(nickname);
-  const [avatarFailed, setAvatarFailed] = useState(false);
-
-  useEffect(() => setAvatarFailed(false), [session?.avatarUrl]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -58,21 +56,9 @@ export default function PlayerProfileMenu({
   };
 
   const signedIn = session?.provider === "x" || session?.provider === "oidc";
-  const avatarUrl = signedIn && !avatarFailed ? session?.avatarUrl : undefined;
+  const avatarUrl = signedIn ? session?.avatarUrl : undefined;
 
-  const accountAvatar = avatarUrl ? (
-    <img
-      src={avatarUrl}
-      draggable={false}
-      alt=""
-      height={36}
-      referrerPolicy="no-referrer"
-      onError={() => setAvatarFailed(true)}
-      width={36}
-    />
-  ) : (
-    <CircleUserRound aria-hidden="true" />
-  );
+  const accountAvatar = <UserAvatar src={avatarUrl} width={36} height={36} />;
 
   return (
     <div className="player-profile">

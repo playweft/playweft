@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/app/i18n";
+import GameIcon from "./GameIcon";
 import { gameLaunchLink } from "@/features/game/game-launch-link";
 import type { LandscapeCompatibilityRotation } from "@/features/game/use-game-viewport";
 
@@ -204,19 +205,7 @@ export default function GameInfoPanel({
           </div>
         </header>
         <div className="game-info-content">
-          <div className="game-info-icon" aria-hidden="true">
-            {icon ? (
-              <img
-                src={icon}
-                width="64"
-                height="64"
-                alt=""
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <span>{name.slice(0, 2).toUpperCase()}</span>
-            )}
-          </div>
+          <GameIcon src={icon} className="game-info-icon" />
           <div className="game-info-copy">
             <h3>{name}</h3>
             <button

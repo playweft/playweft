@@ -1182,9 +1182,11 @@ test('lobby exposes spectating to seated hosts and management actions for specta
   const {default: Lobby} = b.moduleAt('apps/web/src/features/room/RoomLobby.tsx', {
     react: {useState: () => [states[index++], () => {}]},
     'react/jsx-runtime': {jsx, jsxs: jsx},
-    'lucide-react': {Crown: 'Crown', Eye: 'Eye', MoreHorizontal: 'MoreHorizontal', Share2: 'Share2', UserRound: 'UserRound'},
+    'lucide-react': {Crown: 'Crown', Eye: 'Eye', MoreHorizontal: 'MoreHorizontal', Share2: 'Share2'},
     '@/app/i18n': {useI18n: () => ({locale: 'en', t: key => key})},
     '@/components/Menu': {__esModule: true, default: 'Menu'},
+    '@/features/game/GameIcon': {__esModule: true, default: 'GameIcon'},
+    '@/features/account/UserAvatar': {__esModule: true, default: 'UserAvatar'},
     './RoomIdCopy': {__esModule: true, default: 'RoomIdCopy'},
     './RoomSeats': {__esModule: true, default: 'RoomSeats'},
   });

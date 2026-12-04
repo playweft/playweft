@@ -1,6 +1,6 @@
 # Game lists and collection import links
 
-The homepage displays one flat **Games** grid. A collection is only a JSON document for batch
+The homepage displays one flat **Library** grid. A collection is only a JSON document for batch
 import. It is not a persistent container: there are no collection names, memberships, management
 screens, or game sorting controls. The existing favorites shelf keeps its original behavior.
 
@@ -17,15 +17,19 @@ Use the target Playweft deployment's origin. Encode the full list URL with `URLS
 it takes precedence over a simultaneous `game` parameter. Pasting a same-origin import link into
 the search field also opens its preview. No separate import button appears on the homepage.
 
-Opening the link shows an **Add games** dialog with the source hostname and checkboxes. It does
-not launch games or persist anything until the user confirms. New additions appear first in the
-file's order; locally added duplicates are marked and skipped without moving existing entries.
-Canceling or confirming replaces the URL with `/` so refresh does not repeat the import.
+Opening the link shows an **Add games** dialog with the source hostname and the same game tiles
+used in the library. The preview is not interactive and has no checkboxes. It does not launch games
+or persist anything until the user confirms. **Add games** adds all successfully loaded games once
+loading finishes. New additions appear first in the file's order; locally added duplicates are
+skipped without moving existing entries. The button label stays the same even for duplicates.
+After saving, the dialog animates closed and a toast reports the number of newly added games
+(zero if all games were already present). Canceling also animates closed. Either action replaces
+the URL with `/` so refresh does not repeat the import.
 
 A game currently shown as a preset can still be explicitly added. Its local copy then survives if
 the platform removes it from the default list. Explicitly adding a hidden game removes its hidden
-record. Reopening an import link fetches the document again and lets users select newly available
-games; the source URL and collection grouping are not stored.
+record. Reopening an import link fetches the document again and allows newly available games to be
+added; the source URL and collection grouping are not stored.
 
 The document retains the existing array format:
 
@@ -43,8 +47,8 @@ by the platform. Relative entries resolve against the containing list's final re
 and icons come from each game's manifest; previewing never creates game iframes.
 
 Resolution displays successful entries progressively in source order and deduplicates by resolved
-manifest ID. Users can confirm a partial preview or retry failures. Resolution limits nested lists
-(16), nesting (4 levels), entries and manifests (512), manifest concurrency (8), and individual JSON
+manifest ID. Users can add the available games after partial failures or retry. Resolution limits
+nested lists (16), nesting (4 levels), entries and manifests (512), manifest concurrency (8), and individual JSON
 files (256 KiB). List requests time out after 8 seconds; queued manifest work stops starting after
 30 seconds. Closing a preview prevents late responses from modifying local data.
 
@@ -57,7 +61,7 @@ configuration, while user-hidden IDs remain hidden across refreshes and deployme
 The display sequence is the locally added games followed by non-hidden preset games, deduplicated
 by `manifestId`. Source order is preserved. No game drag sorting is provided.
 
-**Remove from list** removes the local copy, if any, and remembers the ID as hidden. This prevents a
+**Delete** removes the local copy, if any, and remembers the ID as hidden. This prevents a
 preinstalled duplicate from reappearing immediately. It also keeps a previously removed game hidden
 if the platform adds that ID to its preset list later. Game saves, favorites, and history retain
 their separate stores and are not cleared by this action.

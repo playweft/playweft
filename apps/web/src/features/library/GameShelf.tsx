@@ -48,6 +48,7 @@ interface GameShelfProps {
     game: ShelfGame,
     kind: GameShelfKind,
     position: MenuPosition,
+    anchor: HTMLElement,
   ): void;
   onReorder?(games: ShelfGame[]): void;
   onDismissMenu?(): void;
@@ -64,6 +65,7 @@ interface ShelfGameCardProps {
     game: ShelfGame,
     kind: GameShelfKind,
     position: MenuPosition,
+    anchor: HTMLElement,
   ): void;
   onTouchStart?(
     game: ShelfGame,
@@ -81,6 +83,7 @@ interface ShelfGameCardProps {
 
 interface TouchMenuPress {
   game: ShelfGame;
+  anchor: HTMLElement;
   x: number;
   y: number;
   timer?: number;
@@ -175,6 +178,7 @@ export default function GameShelf({
     clearTouchMenuPress();
     const press: TouchMenuPress = {
       game,
+      anchor: event.currentTarget,
       x: touch.clientX,
       y: touch.clientY,
       opened: false,
@@ -184,7 +188,7 @@ export default function GameShelf({
       press.opened = true;
       suppressActivation.current = true;
       press.timer = undefined;
-      onOpenMenu(game, kind, { left: press.x, top: press.y });
+      onOpenMenu(game, kind, { left: press.x, top: press.y }, press.anchor);
     }, TOUCH_MENU_DELAY_MS);
     touchMenuPress.current = press;
   };
@@ -449,7 +453,7 @@ function ShelfGameCard({
           onOpenMenu(game, kind, {
             left: event.clientX,
             top: event.clientY,
-          });
+          }, event.currentTarget);
         }}
       >
         <GameTile game={game} />

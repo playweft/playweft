@@ -23,6 +23,7 @@ export default function GameLibrary({
     game: ShelfGame,
     kind: GameShelfKind,
     position: MenuPosition,
+    anchor: HTMLElement,
   ): void;
   activeKind?: GameShelfKind;
   activeGameId?: string;

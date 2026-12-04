@@ -12,11 +12,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/app/i18n";
-
-export interface MenuPosition {
-  left: number;
-  top: number;
-}
+import { watchMenuPosition, type MenuPosition } from "./menu-position";
+export type { MenuPosition } from "./menu-position";
 
 interface MenuProps {
   ariaLabel: string;
@@ -34,7 +31,6 @@ interface MenuProps {
   onClose(): void;
 }
 
-const MENU_GUTTER = 12;
 export type MenuClose = (afterClose?: () => void) => void;
 
 export interface MenuHandle {
@@ -78,48 +74,17 @@ const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
   useLayoutEffect(() => {
     const element = menu.current;
     if (!element) return;
-    const width = element.offsetWidth;
-    const height = element.offsetHeight;
-    const maxLeft = window.innerWidth - width - MENU_GUTTER;
-    const maxTop = window.innerHeight - height - MENU_GUTTER;
-
-    if (position) {
-      const left = clamp(position.left, MENU_GUTTER, maxLeft);
-      const top = clamp(position.top, MENU_GUTTER, maxTop);
-      setComputedPosition({
-        left,
-        top,
-        transformOrigin: `${clamp(position.left - left, MENU_GUTTER, width - MENU_GUTTER)}px ${clamp(position.top - top, MENU_GUTTER, height - MENU_GUTTER)}px`,
-      });
-      return;
-    }
-
-    if (!anchor) {
-      setAnchorGuardStyle(undefined);
-      return;
-    }
-    const anchorRect = anchor.getBoundingClientRect();
-    setAnchorGuardStyle(
-      anchorHoverGuard
-        ? {
-            top: anchorRect.top,
-            left: anchorRect.left,
-            width: anchorRect.width,
-            height: anchorRect.height,
-          }
-        : undefined,
-    );
-    const preferredTop = anchorRect.bottom + 8;
-    const flippedTop = anchorRect.top - height - 8;
-    const opensAbove = preferredTop > maxTop && flippedTop >= MENU_GUTTER;
-    const left = clamp(anchorRect.right - width, MENU_GUTTER, maxLeft);
-    const top = clamp(opensAbove ? flippedTop : preferredTop, MENU_GUTTER, maxTop);
-    setComputedPosition({
-      top,
-      left,
-      transformOrigin: `${clamp(anchorRect.left + anchorRect.width / 2 - left, MENU_GUTTER, width - MENU_GUTTER)}px ${opensAbove ? "bottom" : "top"}`,
+    return watchMenuPosition(element, {
+      anchor,
+      position,
+      anchorHoverGuard,
+      onPosition: (next, guard) => {
+        setComputedPosition(next);
+        setAnchorGuardStyle(guard);
+      },
+      onClose: close,
     });
-  }, [anchor, anchorHoverGuard, position]);
+  }, [anchor, anchorHoverGuard, position, close]);
 
   useLayoutEffect(() => {
     const element = menu.current;
@@ -128,7 +93,12 @@ const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
     element?.addEventListener("gamepadback", back);
     return () => {
       element?.removeEventListener("gamepadback", back);
-      if (previous instanceof HTMLElement && previous.isConnected && element?.contains(document.activeElement)) previous.focus();
+      if (
+        previous instanceof HTMLElement &&
+        previous.isConnected &&
+        element?.contains(document.activeElement)
+      )
+        previous.focus();
     };
   }, [close]);
 
@@ -142,14 +112,9 @@ const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
-    const closeFromViewportChange = () => close();
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("resize", closeFromViewportChange);
-    window.addEventListener("scroll", closeFromViewportChange, true);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("resize", closeFromViewportChange);
-      window.removeEventListener("scroll", closeFromViewportChange, true);
     };
   }, [autoFocus, close, role]);
 
@@ -209,7 +174,3 @@ const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
 });
 
 export default Menu;
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(value, max));
-}

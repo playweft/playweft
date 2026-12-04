@@ -119,6 +119,7 @@ export default function Home({
     game: ShelfGame;
     kind: GameShelfKind;
     position: MenuPosition;
+    anchor: HTMLElement;
   }>();
   const [gameMenuClosing, setGameMenuClosing] = useState(false);
   const [gameInfo, setGameInfo] = useState<ShelfGame>();
@@ -276,9 +277,10 @@ export default function Home({
     game: ShelfGame,
     kind: GameShelfKind,
     position: MenuPosition,
+    anchor: HTMLElement,
   ) => {
     setGameMenuClosing(false);
-    setGameMenu({ game, kind, position });
+    setGameMenu({ game, kind, position, anchor });
   };
 
   const reorderFavoriteGames = (games: ShelfGame[]) => {
@@ -487,6 +489,7 @@ export default function Home({
           key={`${gameMenu.game.manifestId}:${gameMenu.kind}`}
           game={gameMenu.game}
           position={gameMenu.position}
+          anchor={gameMenu.anchor}
           isFavorite={favoriteIds.has(gameMenu.game.manifestId)}
           canDelete={gameMenu.kind === "recent" || (gameMenu.kind === "library" && !gameLibrary.storageError)}
           closeRequested={gameMenuClosing}

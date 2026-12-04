@@ -24,8 +24,8 @@
   height: 64px;
   place-items: center;
   border-radius: 50%;
-  background: #f1f4f3;
-  color: #6d7774;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
 }
 
 .room-entry-state-icon svg {
@@ -36,7 +36,7 @@
 
 .room-entry-state h1 {
   margin: 0;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 1.05rem;
   letter-spacing: -0.01em;
 }
@@ -51,7 +51,7 @@
 .room-entry-state button.primary {
   border-color: transparent;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 @media (hover: hover) {
@@ -86,7 +86,7 @@
   gap: 16px;
   margin: 0 0 20px;
   overflow-wrap: anywhere;
-  color: #5f6368;
+  color: var(--text-secondary);
   font-size: 0.875rem;
   line-height: 1.4;
 }
@@ -136,11 +136,11 @@
 
 @media (hover: hover) {
   .room-id-action:hover {
-    background: #f1f3f4;
+    background: var(--surface-muted);
   }
 
   .room-id-action:active {
-    background: #e3e7e9;
+    background: var(--border-color);
   }
 }
 
@@ -154,7 +154,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #30363d;
+  color: var(--text-primary);
   transition: background-color 0.16s ease;
 }
 
@@ -167,10 +167,10 @@
   height: 17px;
   padding: 0 4px;
   place-items: center;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 999px;
   background: var(--color-primary-hover);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 0.58rem;
   font-weight: 700;
   line-height: 1;
@@ -202,12 +202,12 @@
 }
 
 .room-id-control:is(:hover, :focus-visible, .gamepad-focus) {
-  background: #f1f3f4;
+  background: var(--surface-muted);
   outline: 0;
 }
 
 .room-id-control:active {
-  background: #e3e7e9;
+  background: var(--border-color);
 }
 
 .lobby-menu {
@@ -233,12 +233,12 @@
 .spectator-menu-divider {
   height: 1px;
   margin: 6px 0;
-  background: #e7eaed;
+  background: var(--border-color);
 }
 
 .spectator-menu-heading {
   padding: 5px 16px 7px;
-  color: #687078;
+  color: var(--text-secondary);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -270,8 +270,8 @@
   overflow: hidden;
   place-items: center;
   border-radius: 50%;
-  background: #eef2f3;
-  color: #687078;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
 }
 
 .spectator-menu-avatar img {
@@ -288,7 +288,7 @@
 .spectator-menu-name {
   min-width: 0;
   overflow: hidden;
-  color: #30363d;
+  color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -296,7 +296,7 @@
 }
 
 .spectator-menu-list small {
-  color: #737982;
+  color: var(--text-secondary);
   font-size: 0.7rem;
 }
 
@@ -316,7 +316,7 @@
 .spectator-menu-empty {
   margin: 0;
   padding: 10px 16px 14px;
-  color: #737982;
+  color: var(--text-secondary);
   font-size: 0.82rem;
 }
 
@@ -356,7 +356,7 @@ main.room-host {
 
 .room-host .room-hero h1 {
   margin: 0;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 2.25rem;
   letter-spacing: -0.045em;
 }
@@ -412,7 +412,7 @@ main.room-host {
   padding: 16px 8px;
   border: 1px solid var(--surface-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface);
   text-align: center;
   transition:
     transform 0.12s ease,
@@ -422,13 +422,13 @@ main.room-host {
 
 .player-card-self {
   border-color: #8bc884;
-  background: #f8fcf7;
+  background: var(--success-surface);
 }
 
 .player-card-empty {
   border-style: dashed;
-  background: #fcfdfc;
-  color: #737982;
+  background: var(--surface);
+  color: var(--text-secondary);
 }
 
 .player-card-action {
@@ -459,11 +459,11 @@ main.room-host {
 @media (hover: hover) {
   .player-card-empty:has(.player-card-action:hover) {
     border-color: var(--color-primary);
-    background: #f3faf2;
+    background: var(--success-surface);
   }
 
   .player-card-empty:has(.player-card-action:hover) .player-avatar-seat {
-    background: #e7f4e4;
+    background: var(--accent-surface);
   }
 }
 
@@ -474,7 +474,7 @@ main.room-host {
   height: 48px;
   place-items: center;
   border-radius: 50%;
-  color: #23442a;
+  color: var(--avatar-text);
   font-size: 0.8rem;
   font-weight: 850;
 }
@@ -500,8 +500,8 @@ main.room-host {
 }
 
 .player-avatar-seat {
-  background: #f1f3f4;
-  color: #34563c;
+  background: var(--surface-muted);
+  color: var(--success-text);
   transition: background-color 0.16s ease;
 }
 
@@ -516,16 +516,16 @@ main.room-host {
 }
 
 .avatar-0 {
-  background: #c6ecbd;
+  background: var(--avatar-green);
 }
 .avatar-1 {
-  background: #c8e7ee;
+  background: var(--avatar-cyan);
 }
 .avatar-2 {
-  background: #f1d3a7;
+  background: var(--avatar-gold);
 }
 .avatar-3 {
-  background: #e0d1f5;
+  background: var(--avatar-purple);
 }
 
 .player-avatar-self {
@@ -542,7 +542,7 @@ main.room-host {
   width: 18px;
   height: 18px;
   place-items: center;
-  border: 3px solid #fff;
+  border: 3px solid var(--surface);
   border-radius: 50%;
 }
 
@@ -575,7 +575,7 @@ main.room-host {
   gap: 4px;
   max-width: 100%;
   overflow: hidden;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -595,7 +595,7 @@ main.room-host {
 }
 
 .player-card-copy small {
-  color: #737982;
+  color: var(--text-secondary);
   font-size: 0.76rem;
 }
 
@@ -613,10 +613,10 @@ main.room-host {
   height: 20px;
   padding: 0;
   place-items: center;
-  border: 1px solid #d9dee3;
+  border: 1px solid var(--border-color);
   border-radius: 50%;
-  background: #fff;
-  color: #59616a;
+  background: var(--surface);
+  color: var(--text-secondary);
 }
 
 .player-menu-toggle svg {
@@ -626,8 +626,8 @@ main.room-host {
 
 .player-menu-toggle:is(:hover, :focus-visible, .gamepad-focus) {
   border-color: #bfc7cd;
-  background: #f4f6f7;
-  color: #30363d;
+  background: var(--surface-muted);
+  color: var(--text-primary);
   outline: 0;
 }
 
@@ -655,7 +655,7 @@ main.room-host {
   padding: 5px 0;
   border: 1px solid rgba(216, 221, 224, 0.9);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--surface-overlay);
   animation: game-menu-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: 10px top;
 }
@@ -665,24 +665,24 @@ main.room-host {
   padding: 8px 9px;
   border: 0;
   background: transparent;
-  color: #30363d;
+  color: var(--text-primary);
   font-size: 0.78rem;
   font-weight: 700;
   text-align: left;
 }
 
 .player-menu button:is(:hover, :focus-visible, .gamepad-focus) {
-  background: #f1f4f1;
+  background: var(--accent-hover);
   outline: 0;
 }
 
 .player-menu button.player-menu-remove {
-  color: #b23b48;
+  color: var(--danger-text);
 }
 
 .player-menu
   button.player-menu-remove:is(:hover, :focus-visible, .gamepad-focus) {
-  background: #fbeff1;
+  background: var(--danger-surface);
 }
 
 .player-menu-closing {
@@ -692,7 +692,7 @@ main.room-host {
 
 .lobby-note {
   padding: 15px 0 0;
-  color: #737982;
+  color: var(--text-secondary);
 }
 
 .room-actions {
@@ -708,19 +708,19 @@ main.room-host {
   min-height: 52px;
   border: 1px solid var(--surface-border);
   border-radius: 999px;
-  background: #fff;
-  color: #30363d;
+  background: var(--surface);
+  color: var(--text-primary);
   font-weight: 750;
 }
 
 .room-actions button:hover {
-  background: #f4f6f7;
+  background: var(--surface-muted);
 }
 
 .room-actions .primary {
   border-color: transparent;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .room-actions .primary:hover {
@@ -800,11 +800,11 @@ main.room-host {
 
 @media (hover: hover) {
   .room-actions .cancel-ready:hover {
-    background: #f1f3f4;
+    background: var(--surface-muted);
   }
 
   .room-actions .cancel-ready:active {
-    background: #e3e7e9;
+    background: var(--border-color);
   }
 }
 
@@ -1122,7 +1122,7 @@ main.room-host {
   width: min(420px, 100%);
   overflow: hidden;
   border-radius: 18px;
-  background: #f7f7f7;
+  background: var(--surface-muted);
   box-shadow: 0 20px 60px rgba(18, 22, 20, 0.24);
   animation: game-info-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -1138,12 +1138,12 @@ main.room-host {
   justify-content: space-between;
   height: 58px;
   padding: 0 12px 0 20px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .game-info-header h2 {
   margin: 0;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 1rem;
 }
 
@@ -1160,23 +1160,23 @@ main.room-host {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #5e666d;
+  color: var(--text-secondary);
 }
 
 .game-info-header button:is(:hover, :focus-visible, .gamepad-focus) {
-  background: #ededed;
-  color: #202124;
+  background: var(--surface-hover);
+  color: var(--text-primary);
   outline: 0;
 }
 
 .game-info-header button.game-info-header-exit {
-  color: #b23b48;
+  color: var(--danger-text);
 }
 
 .game-info-header
   button.game-info-header-exit:is(:hover, :focus-visible, .gamepad-focus) {
   background: rgba(178, 59, 72, 0.1);
-  color: #982e39;
+  color: var(--danger-text);
 }
 
 .game-info-header svg {
@@ -1199,7 +1199,7 @@ main.room-host {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 16px;
-  background: #f3f6f2;
+  background: var(--accent-hover);
   box-shadow: var(--game-icon-shadow);
 }
 
@@ -1211,7 +1211,7 @@ main.room-host {
 .game-info-copy h3 {
   margin: 0 0 5px;
   overflow: hidden;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 1.1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1221,7 +1221,7 @@ main.room-host {
   height: 1px;
   margin: 0 16px 16px;
   border: 0;
-  background: #e6e6e6;
+  background: var(--border-color);
 }
 
 .game-info-quick-actions {
@@ -1245,11 +1245,11 @@ main.room-host {
   padding: 0 2px;
   border-radius: 0;
   background: transparent;
-  color: #202124;
+  color: var(--text-primary);
 }
 
 .game-info-quick-actions button[aria-pressed="true"] {
-  color: #202124;
+  color: var(--text-primary);
 }
 
 .game-info-quick-action-icon {
@@ -1259,8 +1259,8 @@ main.room-host {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 12px;
-  background: #fff;
-  color: #30343a;
+  background: var(--surface);
+  color: var(--text-primary);
   transition: background 0.14s ease;
 }
 
@@ -1295,11 +1295,11 @@ main.room-host {
 
 @media (hover: hover) and (pointer: fine) {
   .game-info-quick-actions button:hover .game-info-quick-action-icon {
-    background: #fcfcfc;
+    background: var(--surface);
   }
 
   .game-info-quick-actions button:active .game-info-quick-action-icon {
-    background: #e7e7e7;
+    background: var(--border-color);
   }
 }
 
@@ -1310,7 +1310,7 @@ main.room-host {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #687078;
+  color: var(--text-secondary);
   font-size: 0.86rem;
   line-height: 1.45;
   text-align: left;
@@ -1379,7 +1379,7 @@ main.room-host {
   display: -webkit-box;
   margin: 10px 16px 20px;
   overflow: hidden;
-  color: #687078;
+  color: var(--text-secondary);
   font-size: 0.86rem;
   line-height: 1.45;
   -webkit-box-orient: vertical;
@@ -1529,7 +1529,7 @@ main.room-host {
     display: block;
     min-width: 0;
     overflow: hidden;
-    color: #202124;
+    color: var(--text-primary);
     font-size: 0.94rem;
     font-weight: 750;
     text-align: center;

@@ -2,6 +2,7 @@ export const SETTINGS_STORAGE_KEY = "playweft:settings:v1";
 
 export const locales = ["en", "zh-CN"] as const;
 export type Locale = (typeof locales)[number];
+export type ColorScheme = "light" | "dark";
 
 export const appLoadPolicies = [
   "cache-disabled",
@@ -14,6 +15,7 @@ export type AppLoadPolicy = (typeof appLoadPolicies)[number];
 interface StoredSettings {
   locale?: Locale;
   appLoadPolicy?: AppLoadPolicy;
+  colorScheme?: ColorScheme;
 }
 
 export function isAppLoadPolicy(value: unknown): value is AppLoadPolicy {
@@ -30,10 +32,16 @@ export function readSettings(): StoredSettings {
     const parsed: unknown = JSON.parse(value);
     if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
       return {};
-    const { locale, appLoadPolicy } = parsed as Record<string, unknown>;
+    const { locale, appLoadPolicy, colorScheme } = parsed as Record<
+      string,
+      unknown
+    >;
     return {
       ...(locale === "en" || locale === "zh-CN" ? { locale } : {}),
       ...(isAppLoadPolicy(appLoadPolicy) ? { appLoadPolicy } : {}),
+      ...(colorScheme === "light" || colorScheme === "dark"
+        ? { colorScheme }
+        : {}),
     };
   } catch {
     return {};

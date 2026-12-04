@@ -37,12 +37,12 @@
   padding: 0 8px 0 18px;
   border: 0;
   border-radius: 999px;
-  background: #f1f3f4;
+  background: var(--surface-muted);
   transition: background-color 180ms ease;
 }
 
 .url-input:focus-within {
-  background: #e4ebe4;
+  background: var(--accent-surface);
 }
 
 .launch-form input {
@@ -51,12 +51,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 1rem;
 }
 
 .launch-form input::placeholder {
-  color: #7d838c;
+  color: var(--text-muted);
 }
 
 .launch-submit {
@@ -67,7 +67,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #526455;
+  color: var(--text-accent);
   background: transparent;
   cursor: pointer;
 }
@@ -93,7 +93,7 @@
 
 .shelf-heading h2 {
   margin: 0;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.4;
@@ -138,7 +138,7 @@
   border: 0;
   border-radius: 16px;
   background: transparent;
-  color: #202124;
+  color: var(--text-primary);
   text-align: left;
   transition: background 0.16s ease;
 }
@@ -185,11 +185,11 @@
   }
 
   .shelf-game-slot:not(.shelf-game-dragging) .shelf-game:hover {
-    background: #f3f6f2;
+    background: var(--accent-hover);
   }
 
   .shelf-game-slot:not(.shelf-game-dragging) .shelf-game:active {
-    background: #e9ede8;
+    background: var(--accent-active);
   }
 }
 
@@ -238,7 +238,7 @@
 .launch-choice-game strong {
   min-width: 0;
   overflow: hidden;
-  color: #202124;
+  color: var(--text-primary);
   font-size: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -295,7 +295,7 @@
   height: 1px;
   margin: 0;
   border: 0;
-  background: #e5e8eb;
+  background: var(--border-color);
 }
 
 .launch-choice-menu button {
@@ -304,15 +304,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 18px 0 20px;
-  background: #fff;
-  color: #202124;
+  background: var(--surface);
+  color: var(--text-primary);
   font-size: 1rem;
   font-weight: 650;
   text-align: left;
 }
 
 .launch-choice-menu button:is(:hover, :focus-visible, .gamepad-focus) {
-  background: #f1f3f4;
+  background: var(--surface-muted);
   outline: 0;
 }
 
@@ -320,7 +320,7 @@
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  color: #202124;
+  color: var(--text-primary);
   stroke-width: 2;
 }
 
@@ -371,12 +371,12 @@
 
 .unsupported-game p {
   margin: 0;
-  color: #202124;
+  color: var(--text-primary);
 }
 
 .unsupported-game span {
   overflow-wrap: anywhere;
-  color: #70757a;
+  color: var(--text-secondary);
   font-size: 0.88rem;
   line-height: 1.5;
 }
@@ -573,7 +573,7 @@
 }
 
 .search-results a:is(:hover, :focus-visible, .gamepad-focus) {
-  background: #f1f3f4;
+  background: var(--surface-muted);
 }
 
 .search-result-icon {
@@ -583,13 +583,13 @@
   height: 64px;
   place-items: center;
   border-radius: 16px;
-  background: #f1f3f4;
+  background: var(--surface-muted);
   box-shadow: var(--game-icon-shadow);
 }
 
 .search-empty {
   padding: 24px 12px;
-  color: #70757a;
+  color: var(--text-secondary);
 }
 
 .mobile-search-dialog::backdrop {
@@ -599,7 +599,7 @@
 .mobile-search-background {
   position: absolute;
   inset: 0;
-  background: #fff;
+  background: var(--surface);
   pointer-events: none;
 }
 
@@ -658,8 +658,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #202124;
-  background: #fff;
+  color: var(--text-primary);
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -715,15 +715,15 @@
     padding: 0;
     border: 0;
     border-radius: 999px;
-    background: #f1f3f4;
-    color: #526455;
+    background: var(--surface-muted);
+    color: var(--text-accent);
     font: inherit;
     font-size: 0.875rem;
     cursor: pointer;
   }
 
   .mobile-search-trigger:is(:focus-visible, .gamepad-focus) {
-    background: #e4ebe4;
+    background: var(--accent-surface);
   }
 }
 
@@ -746,17 +746,17 @@
 
 .library-status,
 .library-error {
-  color: #737982;
+  color: var(--text-secondary);
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .library-error {
-  color: #b3261e;
+  color: var(--danger-text);
 }
 
 .game-import-source {
-  color: #526455;
+  color: var(--text-accent);
   overflow-wrap: anywhere;
 }
 

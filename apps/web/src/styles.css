@@ -1,4 +1,5 @@
 @import "./styles/base.css";
+@import "./styles/theme.css";
 @import "./styles/home.css";
 @import "./styles/room.css";
 @import "./styles/game-viewport.css";

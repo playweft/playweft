@@ -1,11 +1,5 @@
-import { ArrowLeft, ChevronRight } from "lucide-react";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   applyAppLoadPolicy,
   readAppLoadPolicy,
@@ -21,12 +15,14 @@ import {
 } from "@/platform/platform-api";
 import RestorePresetGamesButton from "@/features/library/RestorePresetGamesButton";
 import ErrorToast from "@/components/ErrorToast";
-import { localeDisplayName, locales, useI18n, type Locale } from "@/app/i18n";
+import { useI18n } from "@/app/i18n";
+import AppearanceDialog from "./AppearanceDialog";
+import SettingsPanel from "./SettingsPanel";
+import SettingsSelect from "./SettingsSelect";
 
 export default function SettingsDialog({ onBack }: { onBack(): void }) {
-  const { locale, setLocale, t } = useI18n();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [closing, setClosing] = useState(false);
+  const { t } = useI18n();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [loadPolicy, setLoadPolicy] = useState(readAppLoadPolicy);
   const [applyingPolicy, setApplyingPolicy] = useState(false);
   const [cloudflareStatus, setCloudflareStatus] = useState<
@@ -41,30 +37,6 @@ export default function SettingsDialog({ onBack }: { onBack(): void }) {
   >();
   const [updatingCloudflareAccount, setUpdatingCloudflareAccount] =
     useState(false);
-  const finished = useRef(false);
-
-  const finish = () => {
-    if (finished.current) return;
-    finished.current = true;
-    onBack();
-  };
-
-  const close = () => {
-    if (closing) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish();
-      return;
-    }
-    setClosing(true);
-  };
-
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    element.showModal();
-    return () => element.close();
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     void getCloudflareStatus()
@@ -136,96 +108,42 @@ export default function SettingsDialog({ onBack }: { onBack(): void }) {
   };
 
   return (
-    <dialog
-      ref={dialog}
-      className={`settings-dialog-layer${closing ? " settings-dialog-closing" : ""}`}
-      aria-labelledby="settings-dialog-title"
-      onAnimationEnd={(event) => {
-        if (
-          !closing ||
-          event.target !== event.currentTarget ||
-          event.animationName !== "settings-dialog-out"
-        ) {
-          return;
-        }
-        finish();
-      }}
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-    >
-      <header className="settings-dialog-header">
-        <button
-          className="settings-dialog-back"
-          type="button"
-          aria-label={t("back")}
-          autoFocus
-          onClick={close}
-        >
-          <ArrowLeft aria-hidden="true" />
-        </button>
-        <h2 id="settings-dialog-title">{t("settings")}</h2>
-      </header>
+    <SettingsPanel title={t("settings")} onBack={onBack}>
       <main className="settings-dialog-scroll">
         <div className="settings-dialog-content">
-          <section className="settings-card" aria-label={t("language")}>
-            <label
-              className="settings-list-item settings-list-select"
-              htmlFor="settings-language"
-              onClick={openSelectPicker}
+          <section className="settings-card" aria-label={t("appearance")}>
+            <button
+              className="settings-list-item settings-list-button"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setAppearanceOpen(true)}
             >
-              <span>{t("language")}</span>
-              <select
-                id="settings-language"
-                name="locale"
-                aria-label={t("language")}
-                value={locale}
-                onChange={(event) => setLocale(event.target.value as Locale)}
-              >
-                {locales.map((value) => (
-                  <option key={value} value={value} lang={value}>
-                    {localeDisplayName(value)}
-                  </option>
-                ))}
-              </select>
+              <span>{t("appearance")}</span>
               <ChevronRight
                 className="settings-select-chevron"
                 size={18}
                 aria-hidden="true"
               />
-            </label>
+            </button>
           </section>
           <section className="settings-card" aria-label={t("appLoadingMode")}>
-            <label
-              className="settings-list-item settings-list-select"
-              htmlFor="settings-app-load-policy"
-              onClick={openSelectPicker}
+            <SettingsSelect
+              id="settings-app-load-policy"
+              name="appLoadPolicy"
+              label={t("appLoadingMode")}
+              disabled={applyingPolicy}
+              value={loadPolicy}
+              onChange={(value) => updateLoadPolicy(value as AppLoadPolicy)}
             >
-              <span>{t("appLoadingMode")}</span>
-              <select
-                id="settings-app-load-policy"
-                name="appLoadPolicy"
-                aria-label={t("appLoadingMode")}
-                disabled={applyingPolicy}
-                value={loadPolicy}
-                onChange={(event) =>
-                  updateLoadPolicy(event.target.value as AppLoadPolicy)
-                }
-              >
-                <option value="cache-disabled">{t("cacheDisabled")}</option>
-                <option value="network-first">{t("networkFirst")}</option>
-                <option value="update-prompt">{t("updatePrompt")}</option>
-                <option value="local-only">{t("localOnly")}</option>
-              </select>
-              <ChevronRight
-                className="settings-select-chevron"
-                size={18}
-                aria-hidden="true"
-              />
-            </label>
+              <option value="cache-disabled">{t("cacheDisabled")}</option>
+              <option value="network-first">{t("networkFirst")}</option>
+              <option value="update-prompt">{t("updatePrompt")}</option>
+              <option value="local-only">{t("localOnly")}</option>
+            </SettingsSelect>
           </section>
-          <section className="settings-card" aria-label={t("gameLibrary")}><RestorePresetGamesButton /></section>
+          <section className="settings-card" aria-label={t("gameLibrary")}>
+            <RestorePresetGamesButton />
+          </section>
           {cloudflareStatus?.enabled && (
             <section className="settings-card" aria-label="Cloudflare">
               {cloudflareStatus.connected ? (
@@ -256,37 +174,23 @@ export default function SettingsDialog({ onBack }: { onBack(): void }) {
                     <>
                       {cloudflareAccounts &&
                         cloudflareAccounts.accounts.length > 0 && (
-                          <label
-                            className="settings-list-item settings-list-select"
-                            htmlFor="settings-cloudflare-account"
-                            onClick={openSelectPicker}
+                          <SettingsSelect
+                            id="settings-cloudflare-account"
+                            name="cloudflareAccountId"
+                            label={t("cloudflareAccount")}
+                            disabled={updatingCloudflareAccount}
+                            value={cloudflareAccounts.accountId ?? ""}
+                            onChange={updateCloudflareAccount}
                           >
-                            <span>{t("cloudflareAccount")}</span>
-                            <select
-                              id="settings-cloudflare-account"
-                              name="cloudflareAccountId"
-                              aria-label={t("cloudflareAccount")}
-                              disabled={updatingCloudflareAccount}
-                              value={cloudflareAccounts.accountId ?? ""}
-                              onChange={(event) =>
-                                updateCloudflareAccount(event.target.value)
-                              }
-                            >
-                              <option value="" disabled>
-                                {t("selectCloudflareAccount")}
+                            <option value="" disabled>
+                              {t("selectCloudflareAccount")}
+                            </option>
+                            {cloudflareAccounts.accounts.map((account) => (
+                              <option key={account.id} value={account.id}>
+                                {account.name}
                               </option>
-                              {cloudflareAccounts.accounts.map((account) => (
-                                <option key={account.id} value={account.id}>
-                                  {account.name}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronRight
-                              className="settings-select-chevron"
-                              size={18}
-                              aria-hidden="true"
-                            />
-                          </label>
+                            ))}
+                          </SettingsSelect>
                         )}
                       {!cloudflareStatus.scopes?.includes("ai.write") && (
                         <button
@@ -321,7 +225,10 @@ export default function SettingsDialog({ onBack }: { onBack(): void }) {
           onDismiss={() => setCloudflareOAuthFailed(false)}
         />
       )}
-    </dialog>
+      {appearanceOpen && (
+        <AppearanceDialog onBack={() => setAppearanceOpen(false)} />
+      )}
+    </SettingsPanel>
   );
 }
 
@@ -329,23 +236,4 @@ function cloudflareOAuthFailureFromLocation(): boolean {
   return (
     new URL(window.location.href).searchParams.get("cloudflare") === "failed"
   );
-}
-
-function openSelectPicker(event: MouseEvent<HTMLLabelElement>) {
-  const select = event.currentTarget.querySelector("select");
-  if (
-    !select ||
-    select.disabled ||
-    select.contains(event.target as Node) ||
-    typeof select.showPicker !== "function"
-  )
-    return;
-  select.focus({ preventScroll: true });
-  try {
-    select.showPicker();
-    // Avoid the label forwarding another click to a picker we just opened.
-    event.preventDefault();
-  } catch {
-    // Leave the label's native focus/click behavior intact if the picker is unavailable.
-  }
 }

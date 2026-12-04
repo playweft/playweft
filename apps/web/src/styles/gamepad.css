@@ -12,9 +12,9 @@
   gap: 20px;
   height: var(--gamepad-help-height);
   padding: 0 var(--page-gutter) env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid #e3e6ea;
-  background: #fff;
-  color: #5e666d;
+  border-top: 1px solid var(--border-color);
+  background: var(--surface);
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
   pointer-events: none;

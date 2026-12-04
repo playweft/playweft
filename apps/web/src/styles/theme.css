@@ -1,0 +1,76 @@
+:root {
+  color-scheme: light;
+  --color-primary: #70b967;
+  --color-primary-hover: #5fa757;
+  --game-icon-shadow:
+    0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  --page-background: #fff;
+  --surface: #fff;
+  --surface-muted: #f1f3f4;
+  --surface-hover: #f0f0f0;
+  --surface-active: #e9e9e9;
+  --settings-background: whitesmoke;
+  --surface-overlay: rgba(255, 255, 255, 0.98);
+  --bar-background: rgba(255, 255, 255, 0.96);
+  --text-primary: #202124;
+  --text-secondary: #5e666d;
+  --text-muted: #7d838c;
+  --text-disabled: #9aa0a6;
+  --text-accent: #526455;
+  --border-color: #e3e6ea;
+  --surface-border: #d9dee3;
+  --accent-surface: #e4ebe4;
+  --accent-hover: #f3f6f2;
+  --accent-active: #e9ede8;
+  --success-surface: #f3faf2;
+  --success-text: #34563c;
+  --danger-text: #b3261e;
+  --danger-surface: #fbeff1;
+  --danger-border: #f0c8cc;
+  --on-primary: #fff;
+  --avatar-text: #23442a;
+  --avatar-green: #c6ecbd;
+  --avatar-gold: #f1d3a7;
+  --avatar-purple: #e0d1f5;
+  --avatar-cyan: #c8e7ee;
+}
+
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
+  --page-background: #121212;
+  --surface: #1e2225;
+  --surface-muted: #292e32;
+  --surface-hover: #30363b;
+  --surface-active: #3a4247;
+  --settings-background: #121212;
+  --surface-overlay: rgba(30, 34, 37, 0.98);
+  --bar-background: rgba(18, 18, 18, 0.96);
+  --text-primary: #e8eaed;
+  --text-secondary: #b0b7bd;
+  --text-muted: #a0a8b0;
+  --text-disabled: #858e96;
+  --text-accent: #afc7af;
+  --border-color: #363d42;
+  --surface-border: #454e55;
+  --color-primary: #8acb7f;
+  --color-primary-hover: #a0d696;
+  --accent-surface: #2b3b2e;
+  --accent-hover: #26342a;
+  --accent-active: #324837;
+  --success-surface: #24362a;
+  --success-text: #a5d8ac;
+  --danger-text: #f2a1aa;
+  --danger-surface: #442b31;
+  --danger-border: #74454e;
+  --on-primary: #142b18;
+  --avatar-text: #d1e7d2;
+  --avatar-green: #345339;
+  --avatar-gold: #594b34;
+  --avatar-purple: #4d405e;
+  --avatar-cyan: #33515a;
+  --game-icon-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+:root[data-color-scheme="dark"] .game-icon img {
+  filter: url("#game-icon-gamma");
+}

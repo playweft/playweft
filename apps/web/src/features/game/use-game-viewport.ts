@@ -436,7 +436,12 @@ export function useGameViewport(
       root.style.removeProperty("--game-theme-color");
       root.style.removeProperty("--game-on-theme-color");
       if (themeMeta) {
-        if (previousThemeColor === null) themeMeta.removeAttribute("content");
+        if (root.dataset?.colorScheme) {
+          themeMeta.setAttribute(
+            "content",
+            root.dataset.colorScheme === "dark" ? "#121212" : "#ffffff",
+          );
+        } else if (previousThemeColor === null) themeMeta.removeAttribute("content");
         else themeMeta.setAttribute("content", previousThemeColor);
       }
     };

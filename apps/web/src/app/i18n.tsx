@@ -55,6 +55,11 @@ export function isGameTranslations(value: unknown): value is GameTranslations {
 
 const english = {
   language: "Language",
+  appearance: "Appearance",
+  darkMode: "Dark mode",
+  followSystem: "Follow system",
+  darkModeOn: "On",
+  darkModeOff: "Off",
   creatingRoom: "Creating room",
   loadingGame: "Loading game",
   enterFullscreenGame: "Enter fullscreen game",
@@ -256,6 +261,11 @@ export type Translator = (
 
 const chineseSimplified: TranslationDictionary = {
   language: "语言",
+  appearance: "外观",
+  darkMode: "深色模式",
+  followSystem: "跟随系统",
+  darkModeOn: "开启",
+  darkModeOff: "关闭",
   creatingRoom: "正在创建房间",
   loadingGame: "正在加载游戏",
   enterFullscreenGame: "全屏进入游戏",

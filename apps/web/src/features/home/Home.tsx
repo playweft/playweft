@@ -2,7 +2,10 @@ import SiteBanners from "./SiteBanners";
 import MobileSearch, { type SearchDialogHandle } from "./MobileSearch";
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createGuestSession, type PlatformSessionStatus } from "@/platform/platform-api";
+import {
+  createGuestSession,
+  type PlatformSessionStatus,
+} from "@/platform/platform-api";
 import { useGameLibrary } from "@/features/library/use-game-library";
 import GameLibrary from "@/features/library/GameLibrary";
 import { uniqueGames } from "@/features/library/game-list";
@@ -53,7 +56,11 @@ interface HomeProps {
   suppressGameShelves: boolean;
   nickname: string;
   waitForIdentity(): Promise<string>;
-  onNavigate(path: string, replace?: boolean, state?: Record<string, unknown>): void;
+  onNavigate(
+    path: string,
+    replace?: boolean,
+    state?: Record<string, unknown>,
+  ): void;
   onBeginEntry(): () => boolean;
   onClaimExternalGameUrl(url: string): boolean;
   onEntryStatus(status: string | undefined): void;
@@ -102,13 +109,24 @@ export default function Home({
     Record<string, ShelfGamePhase>
   >({});
   const gameLibrary = useGameLibrary(!suppressGameShelves);
-  const searchableGames = uniqueGames([...gameLibrary.games, ...favoriteGames, ...recentGames]);
+  const searchableGames = uniqueGames([
+    ...gameLibrary.games,
+    ...favoriteGames,
+    ...recentGames,
+  ]);
   const searchInput = parseLaunchInput(gameUrl);
-  const searchQuery = searchInput.kind === "search" ? searchInput.query.toLocaleLowerCase() : "";
-  const searchResults = searchQuery ? searchableGames.filter((game) =>
-    [game.name, ...Object.values(game.translations ?? {}).map((value) => value.name ?? "")]
-      .some((name) => name.toLocaleLowerCase().includes(searchQuery)),
-  ) : [];
+  const searchQuery =
+    searchInput.kind === "search" ? searchInput.query.toLocaleLowerCase() : "";
+  const searchResults = searchQuery
+    ? searchableGames.filter((game) =>
+        [
+          game.name,
+          ...Object.values(game.translations ?? {}).map(
+            (value) => value.name ?? "",
+          ),
+        ].some((name) => name.toLocaleLowerCase().includes(searchQuery)),
+      )
+    : [];
   const submitSearch = () => {
     if (parseLaunchInput(gameUrl).kind === "search") {
       setError(undefined);
@@ -119,6 +137,9 @@ export default function Home({
     return true;
   };
   const [error, setError] = useState<string>();
+  useEffect(() => {
+    if (gameLibrary.error) setError(gameLibrary.error);
+  }, [gameLibrary.error]);
   const [gameMenu, setGameMenu] = useState<{
     game: ShelfGame;
     kind: GameShelfKind;
@@ -198,10 +219,7 @@ export default function Home({
     }
   };
 
-  const launchGame = (
-    game: ShelfGame,
-    mode?: string,
-  ) => {
+  const launchGame = (game: ShelfGame, mode?: string) => {
     const recentGame = normalizeLibraryGame(game);
     const selectedMode = gameLaunchMode(recentGame, mode);
     if (selectedMode === "unavailable") {
@@ -283,8 +301,11 @@ export default function Home({
     setGameHelp(undefined);
     if (
       !externalGameUrl ||
-      !onClaimExternalGameUrl(`${externalGameMode ?? "choose"}:${externalGameUrl}`)
-    ) return;
+      !onClaimExternalGameUrl(
+        `${externalGameMode ?? "choose"}:${externalGameUrl}`,
+      )
+    )
+      return;
     void launchFromValue(externalGameUrl, {
       fromRoute: true,
       mode: externalGameMode,
@@ -387,7 +408,8 @@ export default function Home({
           className="launch-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!submitSearch()) searchDialog.current?.open(desktopSearch.current ?? undefined);
+            if (!submitSearch())
+              searchDialog.current?.open(desktopSearch.current ?? undefined);
           }}
         >
           <label className="sr-only" htmlFor="game-url">
@@ -404,32 +426,57 @@ export default function Home({
               value={gameUrl}
               onChange={(event) => setGameUrl(event.target.value)}
             />
-            <button className="launch-submit" disabled={!gameUrl.trim()} type="submit"
-              aria-label={t("openGameOrRoom")}>
+            <button
+              className="launch-submit"
+              disabled={!gameUrl.trim()}
+              type="submit"
+              aria-label={t("openGameOrRoom")}
+            >
               <Search size={20} aria-hidden="true" />
             </button>
           </div>
         </form>
-        <MobileSearch ref={searchDialog} value={gameUrl} onChange={setGameUrl} onSubmit={submitSearch}>
-          {searchQuery && (
-            searchResults.length ? (
+        <MobileSearch
+          ref={searchDialog}
+          value={gameUrl}
+          onChange={setGameUrl}
+          onSubmit={submitSearch}
+        >
+          {searchQuery &&
+            (searchResults.length ? (
               <ul className="search-results" aria-label={t("searchResults")}>
                 {searchResults.map((game) => (
                   <li key={game.manifestId}>
-                    <a href={gameLaunchPath(game.manifestUrl)} onClick={(event) => {
-                      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                      event.preventDefault();
-                      searchDialog.current?.close();
-                      onNavigate(gameLaunchPath(game.manifestUrl));
-                    }}>
-                      <GameIcon src={game.icon} className="search-result-icon" />
+                    <a
+                      href={gameLaunchPath(game.manifestUrl)}
+                      onClick={(event) => {
+                        if (
+                          event.button !== 0 ||
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey
+                        )
+                          return;
+                        event.preventDefault();
+                        searchDialog.current?.close();
+                        onNavigate(gameLaunchPath(game.manifestUrl));
+                      }}
+                    >
+                      <GameIcon
+                        src={game.icon}
+                        className="search-result-icon"
+                      />
                       <span>{localizeGameName(game, locale)}</span>
                     </a>
                   </li>
                 ))}
               </ul>
-            ) : <p className="search-empty" role="status">{t("noSearchResults")}</p>
-          )}
+            ) : (
+              <p className="search-empty" role="status">
+                {t("noSearchResults")}
+              </p>
+            ))}
         </MobileSearch>
         <PlayerProfileMenu
           active={active}
@@ -460,7 +507,9 @@ export default function Home({
                   return phase ? `shelf-game-${phase}` : "";
                 }}
                 onItemAnimationEnd={finishFavoriteAnimation}
-                onSelect={(game) => onNavigate(gameLaunchPath(game.manifestUrl))}
+                onSelect={(game) =>
+                  onNavigate(gameLaunchPath(game.manifestUrl))
+                }
                 onOpenMenu={openGameMenu}
                 onReorder={
                   Object.keys(favoriteGamePhases).length === 0
@@ -485,7 +534,9 @@ export default function Home({
                   return phase ? `shelf-game-${phase}` : "";
                 }}
                 onItemAnimationEnd={finishRecentAnimation}
-                onSelect={(game) => onNavigate(gameLaunchPath(game.manifestUrl))}
+                onSelect={(game) =>
+                  onNavigate(gameLaunchPath(game.manifestUrl))
+                }
                 onOpenMenu={openGameMenu}
               />
             )}
@@ -512,7 +563,10 @@ export default function Home({
           position={gameMenu.position}
           anchor={gameMenu.anchor}
           isFavorite={favoriteIds.has(gameMenu.game.manifestId)}
-          canDelete={gameMenu.kind === "recent" || (gameMenu.kind === "library" && !gameLibrary.storageError)}
+          canDelete={
+            gameMenu.kind === "recent" ||
+            (gameMenu.kind === "library" && !gameLibrary.storageError)
+          }
           closeRequested={gameMenuClosing}
           onClose={() => {
             setGameMenuClosing(false);
@@ -521,9 +575,15 @@ export default function Home({
           onShowInfo={() => setGameInfo(gameMenu.game)}
           onToggleFavorite={() => toggleFavorite(gameMenu.game)}
           onDelete={() => {
-            if (gameMenu.kind === "recent") { deleteRecent(gameMenu.game); return; }
-            try { removeLibraryGame(gameMenu.game.manifestId); }
-            catch { setError(t("librarySaveError")); }
+            if (gameMenu.kind === "recent") {
+              deleteRecent(gameMenu.game);
+              return;
+            }
+            try {
+              removeLibraryGame(gameMenu.game.manifestId);
+            } catch {
+              setError(t("librarySaveError"));
+            }
           }}
         />
       )}

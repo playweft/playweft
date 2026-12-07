@@ -135,16 +135,23 @@ const english = {
   gamesAdded: "Added {{count}} game{{suffix}}",
   gameListEmpty: "No games available to add.",
   libraryEmpty: "No games yet.",
+  libraryUnavailable: "Could not load games.",
   gameCount: "{{count}} game{{suffix}}",
   loadingGames: "Loading games…",
   collectionInvalidUrl: "Enter a complete HTTPS game list URL.",
-  collectionLoadError: "Could not load this game list. Check the URL and try again.",
-  collectionPartialFailure: "{{count}} entries could not be loaded. You can add the available games or retry.",
-  libraryLoadError: "Some preinstalled games could not be loaded. Please retry.",
-  libraryReadError: "Could not read your game library. Check browser storage and try again.",
-  librarySaveError: "Could not save your game library. Check browser storage and try again.",
+  collectionLoadError:
+    "Could not load this game list. Check the URL and try again.",
+  collectionPartialFailure:
+    "{{count}} entries could not be loaded. You can add the available games or retry.",
+  libraryLoadError:
+    "Some preinstalled games could not be loaded. Please retry.",
+  libraryReadError:
+    "Could not read your game library. Check browser storage and try again.",
+  librarySaveError:
+    "Could not save your game library. Check browser storage and try again.",
   restorePresetGames: "Restore preinstalled games",
-  restorePresetGamesQuestion: "Show removed preinstalled games again? Your added games, favorites, history and game saves will be kept.",
+  restorePresetGamesQuestion:
+    "Show removed preinstalled games again? Your added games, favorites, history and game saves will be kept.",
   retry: "Retry",
   restore: "Restore",
 
@@ -338,16 +345,19 @@ const chineseSimplified: TranslationDictionary = {
   gamesAdded: "已添加 {{count}} 个游戏",
   gameListEmpty: "列表中没有可添加的游戏。",
   libraryEmpty: "还没有游戏。",
+  libraryUnavailable: "无法加载游戏。",
   gameCount: "{{count}} 个游戏",
   loadingGames: "正在加载游戏…",
   collectionInvalidUrl: "请输入完整的 HTTPS 游戏列表链接。",
   collectionLoadError: "无法加载游戏列表，请检查链接后重试。",
-  collectionPartialFailure: "有 {{count}} 个条目加载失败，可以添加已加载的游戏或重试。",
+  collectionPartialFailure:
+    "有 {{count}} 个条目加载失败，可以添加已加载的游戏或重试。",
   libraryLoadError: "部分预置游戏未能加载，请重试。",
   libraryReadError: "无法读取游戏库，请检查浏览器存储后重试。",
   librarySaveError: "无法保存游戏库，请检查浏览器存储后重试。",
   restorePresetGames: "恢复预置游戏",
-  restorePresetGamesQuestion: "重新显示已移除的预置游戏？主动添加的游戏、收藏、历史和存档会保留。",
+  restorePresetGamesQuestion:
+    "重新显示已移除的预置游戏？主动添加的游戏、收藏、历史和存档会保留。",
   retry: "重试",
   restore: "恢复",
 

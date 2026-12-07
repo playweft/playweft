@@ -1,4 +1,5 @@
 import { useI18n } from "@/app/i18n";
+import { RefreshCw } from "lucide-react";
 import GameShelf, { type GameShelfKind, type ShelfGame } from "./GameShelf";
 import type { MenuPosition } from "@/components/Menu";
 import CollectionImportDialog from "./CollectionImportDialog";
@@ -31,38 +32,58 @@ export default function GameLibrary({
   const { t } = useI18n();
   return (
     <section className="game-library" aria-labelledby="game-library-title">
-      <div className="shelf-heading">
+      <div className="shelf-heading game-library-heading">
         <h2 id="game-library-title">{t("gameLibrary")}</h2>
-      </div>
-      {state.loading && (
-        <p className="library-status" role="status">
-          {t("loadingGames")}
-        </p>
-      )}
-      {state.error && (
-        <div className="library-error" role="alert">
-          <p>{state.error}</p>
+        {state.loading ? (
+          <span
+            className="library-loading"
+            role="status"
+            aria-label={t("loadingGames")}
+            title={t("loadingGames")}
+          >
+            <span className="loading-spinner" aria-hidden="true" />
+          </span>
+        ) : state.error && state.games.length > 0 ? (
           <button
-            className="library-text-button"
+            className="library-retry"
             type="button"
+            aria-label={t("retry")}
+            title={t("retry")}
             onClick={state.retry}
           >
-            {t("retry")}
+            <RefreshCw size={18} aria-hidden="true" />
           </button>
+        ) : null}
+      </div>
+      {!state.games.length ? (
+        <div className="library-empty" role="status" aria-busy={state.loading}>
+          {!state.loading &&
+            (state.error ? (
+              <div className="library-empty-message">
+                <span>{t("libraryUnavailable")}</span>
+                <button
+                  className="library-text-button"
+                  type="button"
+                  onClick={state.retry}
+                >
+                  {t("retry")}
+                </button>
+              </div>
+            ) : (
+              t("libraryEmpty")
+            ))}
         </div>
+      ) : (
+        <GameShelf
+          title={t("gameLibrary")}
+          showTitle={false}
+          kind="library"
+          games={state.games}
+          activeGameId={activeKind === "library" ? activeGameId : undefined}
+          onSelect={onSelect}
+          onOpenMenu={onOpenMenu}
+        />
       )}
-      {!state.loading && !state.error && !state.games.length && (
-        <p className="library-status">{t("libraryEmpty")}</p>
-      )}
-      <GameShelf
-        title={t("gameLibrary")}
-        showTitle={false}
-        kind="library"
-        games={state.games}
-        activeGameId={activeKind === "library" ? activeGameId : undefined}
-        onSelect={onSelect}
-        onOpenMenu={onOpenMenu}
-      />
       {externalUrl !== undefined && (
         <CollectionImportDialog
           key={externalUrl}

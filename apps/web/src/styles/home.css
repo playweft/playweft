@@ -744,15 +744,58 @@
   background: transparent;
 }
 
-.library-status,
 .library-error {
-  color: var(--text-secondary);
+  color: var(--danger-text);
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
-.library-error {
-  color: var(--danger-text);
+.game-library-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.library-loading,
+.library-retry {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.library-loading .loading-spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+.library-retry {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.library-retry:is(:hover, :focus-visible, .gamepad-focus) {
+  background: var(--surface-hover);
+}
+
+.library-empty {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.library-empty-message {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
 }
 
 .game-import-source {

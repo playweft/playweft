@@ -928,6 +928,7 @@ main.room-host {
   --surface-border: color-mix(in srgb, var(--game-foreground-color, #1f2933) 30%, transparent);
   --surface-muted: color-mix(in srgb, var(--text-primary) 8%, transparent);
   display: grid;
+  grid-auto-rows: 1fr;
   gap: 12px;
   width: min(240px, 100%);
 }
@@ -942,11 +943,6 @@ main.room-host {
   justify-content: center;
   gap: 10px;
   font-weight: 500;
-}
-
-.game-orientation-unsupported {
-  color: var(--game-foreground-color, #1f2933);
-  text-align: center;
 }
 
 .game-orientation-wechat {
@@ -983,21 +979,6 @@ main.room-host {
   line-height: 1.4;
 }
 
-.game-orientation-unsupported-content {
-  display: grid;
-  place-items: center;
-  gap: 14px;
-}
-
-.game-orientation-unsupported-content svg {
-  width: 40px;
-  height: 40px;
-}
-
-.game-orientation-unsupported-content strong {
-  font-size: 1.15rem;
-}
-
 .game-orientation-enter {
   display: inline-flex;
   min-height: 48px;
@@ -1023,6 +1004,36 @@ main.room-host {
 
 .landscape-mode-icon {
   transform: rotate(90deg);
+}
+
+.landscape-hold-button {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.landscape-hold-progress {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.16;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landscape-hold-button[data-holding] .landscape-hold-progress {
+  transition: none;
+}
+
+.landscape-hold-content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .game-orientation-enter:is(:focus-visible, .gamepad-focus) {
@@ -1483,6 +1494,10 @@ main.room-host {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .landscape-hold-progress {
+    transition: none;
+  }
+
   .solo-host,
   .game-frame.is-loaded {
     animation: none;

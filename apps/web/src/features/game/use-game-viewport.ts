@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import type { GameManifestOrientation } from "@playweft/game-protocol";
+import {
+  gameDeviceEnvironment,
+  gameDeviceEnvironmentKey,
+  gameOrientationRecovery,
+} from "./game-viewport-policy";
 
 const GAME_RUNNING_CLASS = "game-running";
 const DEFAULT_GAME_BACKGROUND_COLOR = "#ffffff";
@@ -23,7 +28,7 @@ interface LockableScreenOrientation extends Omit<ScreenOrientation, "lock"> {
 }
 
 export interface GameViewportController {
-  orientationAction?: "enter" | "restore" | "unsupported" | "wechat";
+  orientationAction?: "enter" | "restore" | "wechat";
   showFullscreenAction: boolean;
   showLandscapeCompatibility: boolean;
   deferGameLoad: boolean;
@@ -39,10 +44,23 @@ type OrientationLockResult =
   | "requires-fullscreen";
 
 let pendingGameOrientation: Promise<OrientationLockResult> | undefined;
+let pendingGameOrientationEnvironment: string | undefined;
 let gameFullscreenOwned = false;
 let pendingGameFullscreen: Promise<boolean> | undefined;
 let gameViewportGeneration = 0;
 let gameOrientationLockUnsupported = false;
+let gameOrientationEnvironment: string | undefined;
+let gameOrientationEnvironmentRevision = 0;
+
+function readOrientationEnvironment(): string {
+  const next = gameDeviceEnvironmentKey();
+  if (gameOrientationEnvironment !== next) {
+    gameOrientationEnvironment = next;
+    gameOrientationEnvironmentRevision++;
+    gameOrientationLockUnsupported = false;
+  }
+  return `${gameOrientationEnvironmentRevision}:${next}`;
+}
 
 function preferredOrientation(
   orientation: GameManifestOrientation | undefined,
@@ -110,28 +128,35 @@ function lockableOrientation(): LockableScreenOrientation | undefined {
 
 function supportsMobileOrientationLock(): boolean {
   return Boolean(
-    lockableOrientation()?.lock &&
-    (navigator.maxTouchPoints > 0 ||
-      window.matchMedia("(pointer: coarse)").matches),
+    gameDeviceEnvironment() === "mobile" && lockableOrientation()?.lock,
   );
 }
 
 function isWeChatInAppBrowser(): boolean {
   return (
-    /MicroMessenger\//i.test(navigator.userAgent) &&
-    (navigator.maxTouchPoints > 0 ||
-      window.matchMedia("(pointer: coarse)").matches)
+    gameDeviceEnvironment() === "mobile" &&
+    /MicroMessenger\//i.test(navigator.userAgent)
   );
 }
 
 function needsWeChatLandscapeGuidance(
   orientation: Exclude<GameManifestOrientation, "any">,
 ): boolean {
-  return (
-    isWeChatInAppBrowser() &&
-    landscapeOrientation(orientation) &&
-    !matchesPreferredOrientation(orientation)
-  );
+  return orientationRecovery(orientation) === "external";
+}
+
+function orientationRecovery(
+  orientation: Exclude<GameManifestOrientation, "any">,
+  nativeLockUnsupported = gameOrientationLockUnsupported,
+) {
+  return gameOrientationRecovery({
+    mobile: gameDeviceEnvironment() === "mobile",
+    orientationMatches: matchesPreferredOrientation(orientation),
+    nativeLockAvailable: typeof lockableOrientation()?.lock === "function",
+    nativeLockUnsupported,
+    externalBrowserRequired:
+      isWeChatInAppBrowser() && landscapeOrientation(orientation),
+  });
 }
 
 export function shouldShowWeChatLandscapeGuidance(
@@ -236,6 +261,7 @@ async function lockGameOrientation(
 ): Promise<OrientationLockResult> {
   const screenOrientation = lockableOrientation();
   if (!screenOrientation?.lock) return "failed";
+  const environment = readOrientationEnvironment();
   try {
     await screenOrientation.lock(orientation);
     return "locked";
@@ -256,7 +282,9 @@ async function lockGameOrientation(
         }
         if (!document.fullscreenElement) return "requires-fullscreen";
       }
-      gameOrientationLockUnsupported = true;
+      if (readOrientationEnvironment() === environment) {
+        gameOrientationLockUnsupported = true;
+      }
       return "unsupported";
     }
     if (
@@ -302,6 +330,7 @@ async function enterGameFullscreen(): Promise<boolean> {
 export function prepareGameOrientation(
   orientation: GameManifestOrientation | undefined,
 ): Promise<OrientationLockResult> {
+  const environment = readOrientationEnvironment();
   if (!preferredOrientation(orientation) || !supportsMobileOrientationLock()) {
     return Promise.resolve("failed");
   }
@@ -312,7 +341,12 @@ export function prepareGameOrientation(
     return Promise.resolve("unsupported");
   }
   if (gameOrientationLockUnsupported) return Promise.resolve("unsupported");
-  if (pendingGameOrientation) return pendingGameOrientation;
+  if (
+    pendingGameOrientation &&
+    pendingGameOrientationEnvironment === environment
+  ) {
+    return pendingGameOrientation;
+  }
   const attempt = (async () => {
     const initialResult = await lockGameOrientation(orientation);
     if (initialResult !== "requires-fullscreen") return initialResult;
@@ -325,6 +359,7 @@ export function prepareGameOrientation(
     }
   });
   pendingGameOrientation = pending;
+  pendingGameOrientationEnvironment = environment;
   return pending;
 }
 
@@ -358,11 +393,14 @@ export function useGameViewport(
   preferences?: GameViewportPreferences,
 ): GameViewportController {
   const [orientationAction, setOrientationAction] = useState<
-    "enter" | "restore" | "unsupported" | "wechat"
+    "enter" | "restore" | "wechat"
   >();
   const [showFullscreenAction, setShowFullscreenAction] = useState(false);
+  const [orientationEnvironment, setOrientationEnvironment] = useState(
+    readOrientationEnvironment,
+  );
   const [orientationLockUnsupported, setOrientationLockUnsupported] =
-    useState(false);
+    useState<string>();
   const [landscapeCompatibility, setLandscapeCompatibility] = useState(false);
   const [landscapeCompatibilityRotation, setLandscapeCompatibilityRotation] =
     useState<LandscapeCompatibilityRotation>();
@@ -372,10 +410,24 @@ export function useGameViewport(
 
   useEffect(() => {
     const query = window.matchMedia("(orientation: landscape)");
-    const updateViewportOrientation = () => setViewportLandscape(query.matches);
+    const updateViewportOrientation = () => {
+      setViewportLandscape(query.matches);
+      setOrientationEnvironment(readOrientationEnvironment());
+    };
     updateViewportOrientation();
     query.addEventListener("change", updateViewportOrientation);
-    return () => query.removeEventListener("change", updateViewportOrientation);
+    window.addEventListener("resize", updateViewportOrientation);
+    window.addEventListener("focus", updateViewportOrientation);
+    document.addEventListener("visibilitychange", updateViewportOrientation);
+    return () => {
+      query.removeEventListener("change", updateViewportOrientation);
+      window.removeEventListener("resize", updateViewportOrientation);
+      window.removeEventListener("focus", updateViewportOrientation);
+      document.removeEventListener(
+        "visibilitychange",
+        updateViewportOrientation,
+      );
+    };
   }, []);
   useEffect(() => {
     if (!active) return;
@@ -441,7 +493,8 @@ export function useGameViewport(
             "content",
             root.dataset.colorScheme === "dark" ? "#121212" : "#ffffff",
           );
-        } else if (previousThemeColor === null) themeMeta.removeAttribute("content");
+        } else if (previousThemeColor === null)
+          themeMeta.removeAttribute("content");
         else themeMeta.setAttribute("content", previousThemeColor);
       }
     };
@@ -526,26 +579,30 @@ export function useGameViewport(
       setShowFullscreenAction(false);
       return;
     }
-    if (orientationLockUnsupported || gameOrientationLockUnsupported) {
-      setOrientationAction("unsupported");
+    if (shouldShowWeChatLandscapeGuidance(preference)) {
+      setOrientationAction("wechat");
       setShowFullscreenAction(false);
       return;
     }
-    if (supportsMobileOrientationLock()) {
+    const environment = readOrientationEnvironment();
+    let canLockOrientation =
+      supportsMobileOrientationLock() &&
+      orientationLockUnsupported !== environment &&
+      !gameOrientationLockUnsupported;
+    // Fullscreen is a separate user-requested capability. Start it while the
+    // click is active, even if the native orientation promise rejects or hangs.
+    const fullscreenAttempt = enterGameFullscreen();
+    if (canLockOrientation) {
       const result = await prepareGameOrientation(preference);
       if (result === "unsupported") {
-        setOrientationLockUnsupported(true);
-        await releaseGameFullscreen();
-        setOrientationAction("unsupported");
-        setShowFullscreenAction(false);
-        return;
+        setOrientationLockUnsupported(environment);
+        canLockOrientation = false;
       }
-    } else {
-      await enterGameFullscreen();
     }
+    await fullscreenAttempt;
     const orientationMatches = matchesPreferredOrientation(preference);
     setOrientationAction(
-      supportsMobileOrientationLock() && !orientationMatches
+      orientationRecovery(preference, !canLockOrientation) === "native"
         ? "restore"
         : undefined,
     );
@@ -562,15 +619,14 @@ export function useGameViewport(
     setOrientationAction(undefined);
     setShowFullscreenAction(false);
     if (!active || !preferredOrientation(preference)) {
-      setOrientationLockUnsupported(false);
+      setOrientationLockUnsupported(undefined);
       setLandscapeCompatibility(false);
       setLandscapeCompatibilityRotation(undefined);
       return;
     }
     // Compatibility mode is an explicit fallback chosen by the player. It
     // owns orientation for the rest of this game session, so returning from
-    // the background must not retry the native lock and replace the game with
-    // its unsupported-browser gate.
+    // the background must not retry the native lock or show browser guidance.
     if (landscapeCompatibility) return;
     if (isWeChatInAppBrowser() && landscapeOrientation(preference)) {
       const query = window.matchMedia("(orientation: landscape)");
@@ -584,14 +640,10 @@ export function useGameViewport(
       query.addEventListener("change", updateWeChatGuidance);
       return () => query.removeEventListener("change", updateWeChatGuidance);
     }
-    if (orientationLockUnsupported || gameOrientationLockUnsupported) {
-      setOrientationLockUnsupported(true);
-      setOrientationAction("unsupported");
-      void releaseGameFullscreen();
-      return;
-    }
-    const canLockOrientation =
-      supportsMobileOrientationLock() && !orientationLockUnsupported;
+    let canLockOrientation =
+      supportsMobileOrientationLock() &&
+      orientationLockUnsupported !== orientationEnvironment &&
+      !gameOrientationLockUnsupported;
     const landscapeQuery = window.matchMedia("(orientation: landscape)");
     const viewportGeneration = ++gameViewportGeneration;
     let effectActive = true;
@@ -604,7 +656,9 @@ export function useGameViewport(
       const gameIsFullscreen =
         document.fullscreenElement === document.documentElement;
       setOrientationAction(
-        canLockOrientation && !orientationMatches ? action : undefined,
+        orientationRecovery(preference, !canLockOrientation) === "native"
+          ? action
+          : undefined,
       );
       setShowFullscreenAction(
         landscapeOrientation(preference) &&
@@ -621,18 +675,20 @@ export function useGameViewport(
         syncViewportActions(action);
         return;
       }
-      const pendingAttempt = pendingGameOrientation;
+      const pendingAttempt =
+        pendingGameOrientationEnvironment === orientationEnvironment
+          ? pendingGameOrientation
+          : undefined;
       const attempt = pendingAttempt ?? lockGameOrientation(preference);
       orientationAttempt = attempt;
       const result = await attempt;
       if (orientationAttempt === attempt) orientationAttempt = undefined;
       if (!effectActive) return;
       if (result === "unsupported") {
-        setOrientationLockUnsupported(true);
-        await releaseGameFullscreen();
-        if (!effectActive) return;
-        setOrientationAction("unsupported");
-        setShowFullscreenAction(false);
+        setOrientationLockUnsupported(orientationEnvironment);
+        canLockOrientation = false;
+        hasEnteredGame = true;
+        syncViewportActions("restore");
         return;
       }
       hasEnteredGame = true;
@@ -686,7 +742,13 @@ export function useGameViewport(
         if (attempt) void attempt.then(releaseIfCurrent);
       }
     };
-  }, [active, landscapeCompatibility, preferences?.orientation]);
+  }, [
+    active,
+    landscapeCompatibility,
+    orientationEnvironment,
+    orientationLockUnsupported,
+    preferences?.orientation,
+  ]);
 
   return {
     orientationAction,

@@ -112,6 +112,11 @@ export function RoomGamePanels({
               ? () => void gameViewport.enterPreferredOrientation()
               : undefined
           }
+          onEnableLandscapeCompatibility={
+            gameViewport.showLandscapeCompatibility && !gameViewport.orientationAction
+              ? gameViewport.enableLandscapeCompatibility
+              : undefined
+          }
           landscapeCompatibilityRotation={
             gameViewport.landscapeCompatibilityRotation
           }

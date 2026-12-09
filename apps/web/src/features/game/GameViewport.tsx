@@ -1,12 +1,8 @@
-import {
-  ExternalLink,
-  Maximize2,
-  MoreHorizontal,
-  Smartphone,
-} from "lucide-react";
+import { Maximize2, MoreHorizontal } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useI18n } from "@/app/i18n";
 import type { LandscapeCompatibilityRotation } from "@/features/game/use-game-viewport";
+import SimulatedLandscapeButton from "./SimulatedLandscapeButton";
 
 export default function GameViewport({
   children,
@@ -21,7 +17,7 @@ export default function GameViewport({
   children: ReactNode;
   infoExpanded: boolean;
   onOpenInfo(): void;
-  orientationAction?: "enter" | "restore" | "unsupported" | "wechat";
+  orientationAction?: "enter" | "restore" | "wechat";
   onEnterPreferredOrientation?(): void;
   onEnableLandscapeCompatibility?(): void;
   landscapeCompatibilityRotation?: LandscapeCompatibilityRotation;
@@ -74,35 +70,11 @@ export default function GameViewport({
             </p>
           </div>
           {onEnableLandscapeCompatibility && (
-            <button
+            <SimulatedLandscapeButton
               className="game-orientation-enter"
-              type="button"
-              onClick={onEnableLandscapeCompatibility}
-            >
-              <Smartphone className="landscape-mode-icon" aria-hidden="true" />
-              <span>{t("simulateLandscape")}</span>
-            </button>
+              onEnable={onEnableLandscapeCompatibility}
+            />
           )}
-        </div>
-      ) : orientationAction === "unsupported" ? (
-        <div
-          className="game-orientation-gate game-orientation-unsupported"
-          role="alert"
-        >
-          <div className="game-orientation-unsupported-content">
-            <ExternalLink aria-hidden="true" />
-            <strong>{t("openInAnotherBrowser")}</strong>
-            {onEnableLandscapeCompatibility && (
-              <button
-                className="game-orientation-enter"
-                type="button"
-                onClick={onEnableLandscapeCompatibility}
-              >
-                <Smartphone className="landscape-mode-icon" aria-hidden="true" />
-                <span>{t("simulateLandscape")}</span>
-              </button>
-            )}
-          </div>
         </div>
       ) : (
         orientationAction &&
@@ -124,18 +96,10 @@ export default function GameViewport({
                 </span>
               </button>
               {onEnableLandscapeCompatibility && (
-                <button
+                <SimulatedLandscapeButton
                   className="dialog-action"
-                  type="button"
-                  onClick={onEnableLandscapeCompatibility}
-                >
-                  <Smartphone
-                    className="landscape-mode-icon"
-                    size={20}
-                    aria-hidden="true"
-                  />
-                  <span>{t("simulateLandscape")}</span>
-                </button>
+                  onEnable={onEnableLandscapeCompatibility}
+                />
               )}
             </div>
           </div>

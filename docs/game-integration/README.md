@@ -98,9 +98,12 @@ Key rules:
   Localized text uses the standard `name_localized` and
   `description_localized` maps.
 - `orientation` is a best-effort preference. Browsers may restrict runtime
-  orientation locking to installed or fullscreen contexts. For a concrete
-  orientation, Playweft first attempts the lock directly, then enters fullscreen
-  and retries only when the browser indicates fullscreen is required.
+  orientation locking to installed or fullscreen contexts. On identified mobile
+  devices, Playweft first attempts the lock directly, then enters fullscreen and
+  retries when required. Desktop and unidentified environments continue without
+  automatic locking. An unavailable lock does not block the game; manual landscape
+  simulation remains available. Known in-app browser limitations may show specific
+  guidance. Explicit fullscreen actions are independent of orientation support.
 - `modes` and `launch_mode` may be omitted: the game opens directly. An optional
   top-level `room.server` may provide a compatibility default, but games can
   instead pass `server` to `rooms.create()` when room play is requested. Neither

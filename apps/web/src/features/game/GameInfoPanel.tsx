@@ -14,6 +14,7 @@ import {
   Power,
   RefreshCw,
   Share,
+  Smartphone,
   Star,
   X,
 } from "lucide-react";
@@ -36,6 +37,7 @@ interface GameInfoPanelProps {
   name: string;
   url: string;
   onClose(): void;
+  onEnableLandscapeCompatibility?(): void;
   onEnterFullscreen?(): void;
   onRefresh?(): void;
   onShowPlatformLobby?(): void;
@@ -53,6 +55,7 @@ export default function GameInfoPanel({
   name,
   url,
   onClose,
+  onEnableLandscapeCompatibility,
   onEnterFullscreen,
   onRefresh,
   onShowPlatformLobby,
@@ -235,6 +238,7 @@ export default function GameInfoPanel({
           )}
           {(manifestUrl ||
             onEnterFullscreen ||
+            onEnableLandscapeCompatibility ||
             onRefresh ||
             onShowPlatformLobby ||
             onShowHelp ||
@@ -324,6 +328,22 @@ export default function GameInfoPanel({
                     </span>
                     <span className="game-info-quick-action-label">
                       {t("fullscreen")}
+                    </span>
+                  </button>
+                )}
+                {onEnableLandscapeCompatibility && (
+                  <button
+                    type="button"
+                    onClick={() => close(onEnableLandscapeCompatibility)}
+                  >
+                    <span className="game-info-quick-action-icon">
+                      <Smartphone
+                        className="landscape-mode-icon"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="game-info-quick-action-label">
+                      {t("landscapeMode")}
                     </span>
                   </button>
                 )}

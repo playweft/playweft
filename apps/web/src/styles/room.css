@@ -923,6 +923,27 @@ main.room-host {
   background: var(--game-background-color, #fff);
 }
 
+.game-orientation-actions {
+  --text-primary: color-mix(in srgb, var(--game-foreground-color, #1f2933) 80%, transparent);
+  --surface-border: color-mix(in srgb, var(--game-foreground-color, #1f2933) 30%, transparent);
+  --surface-muted: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  display: grid;
+  gap: 12px;
+  width: min(240px, 100%);
+}
+
+.game-orientation-actions > button {
+  min-height: 48px;
+}
+
+.game-orientation-actions .dialog-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
 .game-orientation-unsupported {
   color: var(--game-foreground-color, #1f2933);
   text-align: center;

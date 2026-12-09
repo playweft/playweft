@@ -25,32 +25,34 @@ export default function RoomGameView({
   return (
     <>
       <div style={{ display: active ? "contents" : "none" }}>
-      <GameViewport
-        infoExpanded={gameInfoOpen}
-        onOpenInfo={() => setGameInfoOpen(true)}
-        orientationAction={gameViewport.orientationAction}
-        showOptions={active && !gameViewport.deferGameLoad}
-        onEnterPreferredOrientation={() =>
-          void gameViewport.enterPreferredOrientation()
-        }
-        onEnableLandscapeCompatibility={
-          gameViewport.showLandscapeCompatibility
-            ? gameViewport.enableLandscapeCompatibility
-            : undefined
-        }
-        landscapeCompatibilityRotation={
-          gameViewport.landscapeCompatibilityRotation
-        }
-      >
-        {(active || controls.supportsGameLobby) && gameUrl && !gameViewport.deferGameLoad && (
-          <GameFrame
-            key={gameRevision}
-            ref={iframe}
-            title={gameName}
-            src={gameUrl}
-          />
-        )}
-      </GameViewport>
+        <GameViewport
+          infoExpanded={gameInfoOpen}
+          onOpenInfo={() => setGameInfoOpen(true)}
+          orientationAction={gameViewport.orientationAction}
+          showOptions={active && !gameViewport.deferGameLoad}
+          onEnterPreferredOrientation={() =>
+            void gameViewport.enterPreferredOrientation()
+          }
+          onEnableLandscapeCompatibility={
+            gameViewport.showLandscapeCompatibility
+              ? gameViewport.enableLandscapeCompatibility
+              : undefined
+          }
+          landscapeCompatibilityRotation={
+            gameViewport.landscapeCompatibilityRotation
+          }
+        >
+          {(active || controls.supportsGameLobby) &&
+            gameUrl &&
+            !gameViewport.deferGameLoad && (
+              <GameFrame
+                key={gameRevision}
+                ref={iframe}
+                title={gameName}
+                src={gameUrl}
+              />
+            )}
+        </GameViewport>
       </div>
     </>
   );
@@ -84,7 +86,11 @@ export function RoomGamePanels({
       {gameInfoOpen && gameUrl && game && (
         <GameInfoPanel
           description={gameDescription}
-          onShowPlatformLobby={phase === "lobby" && controls.useGameLobby ? controls.showPlatformLobby : undefined}
+          onShowPlatformLobby={
+            phase === "lobby" && controls.useGameLobby
+              ? controls.showPlatformLobby
+              : undefined
+          }
           exitAction={
             phase === "playing" && isOwner
               ? {
@@ -106,17 +112,12 @@ export function RoomGamePanels({
               ? () => void gameViewport.enterPreferredOrientation()
               : undefined
           }
-          onEnableLandscapeCompatibility={
-            gameViewport.showLandscapeCompatibility
-              ? gameViewport.enableLandscapeCompatibility
-              : undefined
-          }
           landscapeCompatibilityRotation={
             gameViewport.landscapeCompatibilityRotation
           }
           onShowHelp={gameHelpHref ? () => setGameHelpOpen(true) : undefined}
           onRefresh={
-            (phase === "playing" || controls.useGameLobby)
+            phase === "playing" || controls.useGameLobby
               ? () => {
                   refreshGame();
                 }

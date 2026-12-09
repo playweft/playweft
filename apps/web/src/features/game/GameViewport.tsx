@@ -80,7 +80,7 @@ export default function GameViewport({
               onClick={onEnableLandscapeCompatibility}
             >
               <Smartphone className="landscape-mode-icon" aria-hidden="true" />
-              <span>{t("continueInLandscapeMode")}</span>
+              <span>{t("simulateLandscape")}</span>
             </button>
           )}
         </div>
@@ -99,7 +99,7 @@ export default function GameViewport({
                 onClick={onEnableLandscapeCompatibility}
               >
                 <Smartphone className="landscape-mode-icon" aria-hidden="true" />
-                <span>{t("continueInLandscapeMode")}</span>
+                <span>{t("simulateLandscape")}</span>
               </button>
             )}
           </div>
@@ -108,20 +108,36 @@ export default function GameViewport({
         orientationAction &&
         onEnterPreferredOrientation && (
           <div className="game-orientation-gate">
-            <button
-              className="game-orientation-enter"
-              type="button"
-              onClick={onEnterPreferredOrientation}
-            >
-              <Maximize2 aria-hidden="true" />
-              <span>
-                {t(
-                  orientationAction === "restore"
-                    ? "restoreLandscapeGame"
-                    : "enterFullscreenGame",
-                )}
-              </span>
-            </button>
+            <div className="game-orientation-actions">
+              <button
+                className="game-orientation-enter"
+                type="button"
+                onClick={onEnterPreferredOrientation}
+              >
+                <Maximize2 aria-hidden="true" />
+                <span>
+                  {t(
+                    orientationAction === "restore"
+                      ? "restoreLandscapeGame"
+                      : "enterFullscreenGame",
+                  )}
+                </span>
+              </button>
+              {onEnableLandscapeCompatibility && (
+                <button
+                  className="dialog-action"
+                  type="button"
+                  onClick={onEnableLandscapeCompatibility}
+                >
+                  <Smartphone
+                    className="landscape-mode-icon"
+                    size={20}
+                    aria-hidden="true"
+                  />
+                  <span>{t("simulateLandscape")}</span>
+                </button>
+              )}
+            </div>
           </div>
         )
       )}

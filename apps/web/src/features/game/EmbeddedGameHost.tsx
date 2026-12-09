@@ -221,11 +221,6 @@ export default function EmbeddedGameHost(props: EmbeddedGameHostProps) {
               ? () => void viewport.enterPreferredOrientation()
               : undefined
           }
-          onEnableLandscapeCompatibility={
-            viewport.showLandscapeCompatibility
-              ? viewport.enableLandscapeCompatibility
-              : undefined
-          }
           landscapeCompatibilityRotation={viewport.landscapeCompatibilityRotation}
           exitAction={
             roomId && controls.phase === "playing" && controls.isOwner
